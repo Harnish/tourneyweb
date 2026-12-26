@@ -27,6 +27,7 @@ type DB interface {
 	ReturnDivisions(tournamentID int) []Division
 	ReturnDivisionByID(id int) Division
 	SetDivisionPhase(id int, phase string)
+	SetDivisionGameMinutes(id, minutes int)
 
 	// Teams
 	AddTeam(tournamentID, divisionID int, name, coach string)

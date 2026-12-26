@@ -1,0 +1,84 @@
+{{define "scheduleForm"}}
+<h2>Auto-Generate Schedule</h2>
+<p>Builds a round-robin for all {{len .Teams}} teams in this division, around games already scheduled in this tournament. You see a preview before anything is saved.</p>
+{{if lt (len .Teams) 2}}
+<p><em>Add at least 2 teams to generate a schedule.</em></p>
+{{else}}
+<form method="post" action="generate">
+{{.CSRFField}}
+<table>
+  <tr><td><label for="first_day">First day</label></td><td><input type="date" id="first_day" name="first_day" value="{{.Tournament.StartDate.Format "2006-01-02"}}" required></td></tr>
+  <tr><td><label for="last_day">Last day</label></td><td><input type="date" id="last_day" name="last_day"> <small>leave blank for a single day</small></td></tr>
+  <tr><td><label for="day_start">First game starts</label></td><td><input type="time" id="day_start" name="day_start" value="08:00" required></td></tr>
+  <tr><td><label for="day_end">Last game ends by</label></td><td><input type="time" id="day_end" name="day_end" value="20:00" required></td></tr>
+  <tr><td><label for="game_minutes">Game length (minutes)</label></td><td><input type="number" id="game_minutes" name="game_minutes" value="{{.Division.GameMinutes}}" min="10" max="600" required> <small>include time to change over the field</small></td></tr>
+  <tr><td><label for="rest_minutes">Minimum rest (minutes)</label></td><td><input type="number" id="rest_minutes" name="rest_minutes" value="0" min="0" max="1440"> <small>between a team's games</small></td></tr>
+  <tr><td>Fields</td><td>
+    {{range .Locations}}<label class="tw-check"><input type="checkbox" name="field" value="{{.Name}}"> {{.Name}}</label>{{end}}
+    <label for="field_names">{{if .Locations}}Other fields{{else}}Field names{{end}}, separated by commas</label>
+    <input type="text" id="field_names" name="field_names">
+  </td></tr>
+  <tr><td><label for="round_type">Round robin type</label></td><td>
+    <select id="round_type" name="round_type">
+      <option value="single">Single (each pair plays once)</option>
+      <option value="double">Double (each pair plays home &amp; away)</option>
+    </select>
+  </td></tr>
+  <tr><td><label for="max_games_per_team">Max games per team</label></td><td><input type="number" id="max_games_per_team" name="max_games_per_team" min="1"> <small>leave blank for the full round robin; overrides the type above</small></td></tr>
+  <tr><td></td><td><input type="submit" value="Preview Schedule"></td></tr>
+</table>
+</form>
+{{end}}
+{{end}}
+
+{{define "schedulePreview"}}
+{{template "header" .}}
+<h1>Schedule Preview &mdash; {{.Division.Name}}</h1>
+{{if .Unplaced}}
+<div class="alert alert-warning" role="alert">
+<strong>{{len .Unplaced}} game{{if ne (len .Unplaced) 1}}s don't{{else}} doesn't{{end}} fit.</strong> Add fields, days or hours, or shorten the rest between games.
+<ul style="margin:0.5rem 0 0">{{range .Unplaced}}<li>{{.}}</li>{{end}}</ul>
+</div>
+{{end}}
+{{if .Games}}
+<p>Nothing is saved yet. No field or team is double-booked.</p>
+<form method="post">
+{{.CSRFField}}
+<input type="hidden" name="game_minutes" value="{{.GameMinutes}}">
+{{range .Games}}<input type="hidden" name="game" value="{{.Value}}">
+{{end}}
+<p><input type="submit" value="Add {{len .Games}} game{{if ne (len .Games) 1}}s{{end}}"> &nbsp;<a href="javascript:history.back()">Change settings</a></p>
+</form>
+<table border="1" cellpadding="4" cellspacing="0" class="tw-stack">
+<tr><th>Start</th><th>Field</th><th>Home</th><th>Away</th></tr>
+{{range .Games}}
+<tr>
+  <td data-label="Start">{{formatTime .Start}}</td>
+  <td data-label="Field">{{.Field}}</td>
+  <td data-label="Home">{{.Home}}</td>
+  <td data-label="Away">{{.Away}}{{if .NonCounting}} <em>(doesn't count for {{.NonCounting}})</em>{{end}}</td>
+</tr>
+{{end}}
+</table>
+{{else}}
+<p>No games fit these settings. <a href="javascript:history.back()">Change settings</a></p>
+{{end}}
+{{template "footer" .}}
+{{end}}
+
+{{define "gameConflict"}}
+{{template "header" .}}
+<h1>Schedule conflict</h1>
+<div class="alert alert-warning" role="alert">
+<ul style="margin:0">{{range .Conflicts}}<li>{{.}}</li>{{end}}</ul>
+</div>
+<p>The game has not been saved.</p>
+<form method="post">
+{{.CSRFField}}
+{{range .Fields}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">
+{{end}}
+<input type="hidden" name="confirm_conflicts" value="1">
+<p><a href="javascript:history.back()">Go back and change it</a> &nbsp; <input type="submit" value="Save anyway"></p>
+</form>
+{{template "footer" .}}
+{{end}}

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/Harnish/tourneyweb/mydb"
 	"github.com/julienschmidt/httprouter"
 )
 
@@ -27,6 +28,7 @@ func (me *Env) ManageCreateGame(w http.ResponseWriter, r *http.Request, ps httpr
 	me.render(w, "manageCreateGame", manageCreateGameData{
 		baseData:      newBaseWithTournament(r, t),
 		DivisionID:    did,
+		Division:      div,
 		Teams:         me.DB.ReturnTeamsByDivisionID(did),
 		Games:         me.DB.AllGamesByDivision(did),
 		Locations:     me.locationsForTournament(t.ID),
@@ -86,6 +88,9 @@ func (me *Env) ManageCreateGameSubmit(w http.ResponseWriter, r *http.Request, ps
 		http.Error(w, msg, http.StatusConflict)
 		return
 	}
+	if me.warnConflicts(w, r, t, mydb.Game{}, did, hid, aid, r.FormValue("location"), startTime) {
+		return
+	}
 	newID := me.DB.AddGame(t.ID, did, hid, aid, r.FormValue("location"), startTime, "")
 	created := me.DB.ReturnGameByID(newID)
 	me.clearRoleChoices(created, roleChoices)
@@ -96,60 +101,6 @@ func (me *Env) ManageCreateGameSubmit(w http.ResponseWriter, r *http.Request, ps
 	if msg := me.applyRoleChoices(created, roleChoices); msg != "" {
 		http.Error(w, msg, http.StatusConflict)
 		return
-	}
-	http.Redirect(w, r, fmt.Sprintf("/tournaments/%d/manage/divisions/%d/games/new", t.ID, did), http.StatusSeeOther)
-}
-
-func (me *Env) ManageGenerateGames(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
-	t, ok := me.tournamentFromRoute(w, r, ps)
-	if !ok {
-		return
-	}
-	did, err := strconv.Atoi(ps.ByName("did"))
-	if err != nil {
-		http.Error(w, "Bad division ID", http.StatusBadRequest)
-		return
-	}
-	div := me.DB.ReturnDivisionByID(did)
-	if div.ID == 0 || div.TournamentID != t.ID {
-		http.Error(w, "Division does not belong to this tournament", http.StatusBadRequest)
-		return
-	}
-	teams := me.DB.ReturnTeamsByDivisionID(did)
-	if len(teams) < 2 {
-		http.Error(w, "Need at least 2 teams to generate a schedule", http.StatusBadRequest)
-		return
-	}
-	startTime, _ := time.ParseInLocation("2006-01-02T15:04", r.FormValue("start_datetime"), time.Local)
-	minutesBetween, _ := strconv.Atoi(r.FormValue("minutes_between"))
-	if minutesBetween <= 0 {
-		minutesBetween = 120
-	}
-	location := r.FormValue("location")
-	interval := time.Duration(minutesBetween) * time.Minute
-	current := startTime
-
-	maxGames, _ := strconv.Atoi(r.FormValue("max_games_per_team"))
-	if maxGames > 0 {
-		for _, spec := range cappedSchedule(teams, maxGames) {
-			gid := me.DB.AddGame(t.ID, did, spec.homeTeamID, spec.awayTeamID, location, current, "")
-			if spec.scrimmageFor != 0 {
-				me.DB.SetGameScrimmage(gid, spec.scrimmageFor)
-			}
-			current = current.Add(interval)
-		}
-	} else {
-		double := r.FormValue("round_type") == "double"
-		for i := 0; i < len(teams); i++ {
-			for j := i + 1; j < len(teams); j++ {
-				me.DB.AddGame(t.ID, did, teams[i].ID, teams[j].ID, location, current, "")
-				current = current.Add(interval)
-				if double {
-					me.DB.AddGame(t.ID, did, teams[j].ID, teams[i].ID, location, current, "")
-					current = current.Add(interval)
-				}
-			}
-		}
 	}
 	http.Redirect(w, r, fmt.Sprintf("/tournaments/%d/manage/divisions/%d/games/new", t.ID, did), http.StatusSeeOther)
 }
@@ -213,6 +164,9 @@ func (me *Env) ManageEditGame(w http.ResponseWriter, r *http.Request, ps httprou
 		roleChoices := me.parseRoleChoices(r, did, gid)
 		if msg := me.validateRoleChoices(t, roleChoices, choices, startTime, gid); msg != "" {
 			http.Error(w, msg, http.StatusConflict)
+			return
+		}
+		if me.warnConflicts(w, r, t, game, did, hid, aid, r.FormValue("location"), startTime) {
 			return
 		}
 		me.DB.UpdateGame(gid, did, hid, aid, r.FormValue("location"), startTime, game.Umpire)

@@ -31,6 +31,7 @@ Check out [TODO.md](TODO.md) if you want to help out.
 - **Multi-tournament** — manage multiple tournaments simultaneously, each with their own divisions, teams, and schedule
 - **Division standings** — automatic win/loss/runs standings with two configurable tiebreaker algorithms
 - **Game scheduling** — create and edit games with location, date/time, and umpire fields
+- **Conflict-aware scheduling** — build a round-robin across several fields with daily hours, game length and minimum rest; preview it (including games that do not fit) before saving. Adding or moving a game warns when its field or a team is already booked
 - **Score entry** — score games with 0–40 per-team run counts; standings update immediately
 - **Full edit support** — edit tournaments, divisions, teams, and games after creation
 - **User authentication** — email-based accounts with bcrypt passwords, email verification, and password reset flow

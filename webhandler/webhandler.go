@@ -86,6 +86,7 @@ type Env struct {
 	// scoreMu serializes score writes (coach, umpire and staff paths) so status/standings can't interleave.
 	// ponytail: global lock; SELECT ... FOR UPDATE in a transaction if we ever run more than one replica
 	scoreMu                  sync.Mutex
+	scheduleMu               sync.Mutex // one generated schedule is checked and saved at a time
 	DB                       mydb.DB
 	Email                    *EmailService
 	DisableDelete            bool
@@ -416,6 +417,7 @@ func (me *Env) CreateGame(w http.ResponseWriter, r *http.Request, ps httprouter.
 	me.render(w, "createGame", createGameData{
 		baseData:      newBaseWithTournament(r, t),
 		DivisionID:    did,
+		Division:      me.DB.ReturnDivisionByID(did),
 		Teams:         me.DB.ReturnTeamsByDivisionID(did),
 		Games:         me.DB.AllGamesByDivision(did),
 		Locations:     me.locationsFor(t.Sport),
@@ -452,6 +454,9 @@ func (me *Env) CreateGameSubmit(w http.ResponseWriter, r *http.Request, ps httpr
 	choices := parseSlotChoices(r, me.slotCount(did, 0))
 	if msg := me.validateSlotsFor(t, choices, startTime, 0); msg != "" {
 		http.Error(w, msg, http.StatusConflict)
+		return
+	}
+	if me.warnConflicts(w, r, t, mydb.Game{}, did, hid, aid, r.FormValue("location"), startTime) {
 		return
 	}
 	newID := me.DB.AddGame(t.ID, did, hid, aid, r.FormValue("location"), startTime, "")
@@ -517,6 +522,9 @@ func (me *Env) EditGame(w http.ResponseWriter, r *http.Request, ps httprouter.Pa
 		choices := parseSlotChoices(r, me.slotCount(did, gid))
 		if msg := me.validateSlotsFor(t, choices, startTime, gid); msg != "" {
 			http.Error(w, msg, http.StatusConflict)
+			return
+		}
+		if me.warnConflicts(w, r, t, game, did, hid, aid, r.FormValue("location"), startTime) {
 			return
 		}
 		me.DB.UpdateGame(gid, did, hid, aid, r.FormValue("location"), startTime, game.Umpire)

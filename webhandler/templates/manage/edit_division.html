@@ -6,6 +6,7 @@
 {{.CSRFField}}
 <table>
   <tr><td>Name</td><td><input type="text" name="name" value="{{.Division.Name}}" required></td></tr>
+  <tr><td><label for="game_minutes">Game length (minutes)</label></td><td><input type="number" id="game_minutes" name="game_minutes" value="{{.Division.GameMinutes}}" min="10" max="600"> <small>used to spot field and team conflicts</small></td></tr>
   <tr><td>Umpires per game</td><td><input type="number" name="umpires_needed" value="{{.UmpiresNeeded}}" min="1" max="4"></td></tr>
   {{range .RoleNeeds}}<tr><td>{{.Role.Name}} per game</td><td><input type="number" name="role_need_{{.Role.ID}}" value="{{.N}}" min="0" max="5"></td></tr>
   {{end}}
