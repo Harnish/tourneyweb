@@ -29,8 +29,8 @@
   <td><a href="/admin/tournaments/{{$.Tournament.ID}}/games/{{.ID}}/score">Score Game</a></td>
   <td><a href="/admin/tournaments/{{$.Tournament.ID}}/games/{{.ID}}/edit">Edit</a></td>
   {{if not $.DisableDelete}}<td><a href="/admin/tournaments/{{$.Tournament.ID}}/games/{{.ID}}/delete">Delete Game</a></td>{{end}}
-  <td>{{.HomeScore}}</td>
-  <td>{{.AwayScore}}</td>
+  <td>{{if .Scored}}{{.HomeScore}}{{else}}&ndash;{{end}}</td>
+  <td>{{if .Scored}}{{.AwayScore}}{{else}}&ndash;{{end}}</td>
 </tr>
 {{end}}
 </table>

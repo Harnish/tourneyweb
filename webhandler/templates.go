@@ -6,10 +6,12 @@ import (
 	"html/template"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"time"
 
 	"github.com/gorilla/csrf"
 	"github.com/Harnish/tourneyweb/mydb"
+	"github.com/microcosm-cc/bluemonday"
 )
 
 //go:embed templates
@@ -17,11 +19,25 @@ var templateFS embed.FS
 
 var tmpl *template.Template
 
+// richText allows the formatting the Quill editors produce (plus ordinary images and tables)
+// and drops scripts, event handlers, inline styles and embeds.
+var richText = func() *bluemonday.Policy {
+	p := bluemonday.UGCPolicy()
+	p.AllowAttrs("class").Matching(regexp.MustCompile(`^ql-[a-z0-9-]+$`)).Globally()
+	p.AddTargetBlankToFullyQualifiedLinks(true)
+	return p
+}()
+
+// cleanHTML sanitizes director-entered HTML. It runs when a page is shown, not when it is
+// saved, so text stored before this existed is covered too.
+func cleanHTML(s string) string { return richText.Sanitize(s) }
+
 func init() {
 	tmpl = template.Must(template.New("").Funcs(template.FuncMap{
 		"inc": func(i int) int { return i + 1 },
 		"dec": func(i int) int { return i - 1 },
-		"htmlSafe": func(s string) template.HTML { return template.HTML(s) },
+		"htmlSafe":  func(s string) template.HTML { return template.HTML(cleanHTML(s)) },
+		"cleanHTML": cleanHTML,
 		"formatTime": func(t time.Time) string {
 			if t.IsZero() {
 				return ""

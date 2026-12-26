@@ -5,10 +5,11 @@
   --tw-bg-card:   #242b4d;
   --tw-bg-nav:    #161d37;
   --tw-border:    #2d3561;
+  --tw-border-strong: #5b6794;
   --tw-gold:      #f5a623;
   --tw-gold-dk:   #d4891a;
   --tw-text:      #e8eaf0;
-  --tw-muted:     #8892b0;
+  --tw-muted:     #8f99b7;
   --tw-white:     #ffffff;
 }
 
@@ -286,7 +287,9 @@ input[type=submit]:hover, button[type=submit]:hover { background: var(--tw-gold-
 .form-control::placeholder { color: var(--tw-muted) !important; }
 
 input[type=text], input[type=email], input[type=password],
-input[type=number], input[type=date], select, textarea {
+input[type=number], input[type=date], input[type=datetime-local],
+input[type=url], input[type=search], select, textarea {
+  color-scheme: dark;
   background: var(--tw-bg);
   border: 1px solid var(--tw-border);
   color: var(--tw-text);
@@ -411,3 +414,55 @@ div[style*="background:#fff3cd"] {
 .mb-3 { margin-bottom: 1rem !important; }
 .mb-2 { margin-bottom: 0.6rem !important; }
 .mr-2 { margin-right: 0.5rem !important; }
+
+/* === Seed reorder buttons === */
+.tw-btn-move {
+  background: transparent;
+  border: 1px solid var(--tw-border-strong);
+  color: var(--tw-text);
+  border-radius: 4px;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+/* === Phones === */
+@media (max-width: 640px) {
+  .tw-nav, .tw-breadcrumb { padding-left: 1rem; padding-right: 1rem; }
+  .tw-content { margin: 1.25rem auto; padding: 0 1rem; }
+
+  /* Data tables scroll inside the page instead of widening it. */
+  .tw-content table { display: block; max-width: 100%; overflow-x: auto; }
+  table td:first-child { white-space: normal; }
+
+  /* Form layout tables: label above its field. */
+  .tw-content form > table,
+  form > table > tbody,
+  form > table > tbody > tr,
+  form > table > tbody > tr > td { display: block; }
+  form > table > tbody > tr { margin-bottom: 0.75rem; }
+  form > table select, form > table input { max-width: 100%; }
+
+  /* Game lists: one card per game, labelled from data-label. */
+  table.tw-stack { border: 0; }
+  table.tw-stack > tbody,
+  table.tw-stack > tbody > tr,
+  table.tw-stack > tbody > tr > td { display: block; }
+  table.tw-stack > tbody > tr:first-child,
+  table.tw-stack > tbody > tr > td:empty { display: none; }
+  table.tw-stack > tbody > tr {
+    background: var(--tw-bg-card);
+    border: 1px solid var(--tw-border);
+    border-radius: 6px;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+  table.tw-stack > tbody > tr > td { border: 0 !important; padding: 0.2rem 0; color: var(--tw-text); font-size: 0.9rem; }
+  table.tw-stack > tbody > tr > td[data-label] { position: relative; padding-left: 7rem; }
+  table.tw-stack > tbody > tr > td[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    color: var(--tw-muted);
+  }
+  table.tw-stack > tbody > tr > td > a { display: inline-block; padding: 0.4rem 0; }
+}

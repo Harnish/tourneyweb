@@ -364,7 +364,11 @@ func (me *Env) RecordScore(w http.ResponseWriter, r *http.Request, ps httprouter
 		me.notifyGameScored(game, before.Scored, scorer)
 		me.notifyFollowers(before, me.DB.ReturnGameByID(gid), scorer)
 	}
-	http.Redirect(w, r, fmt.Sprintf("/admin/tournaments/%d/games", t.ID), http.StatusSeeOther)
+	dest := fmt.Sprintf("/tournaments/%d/games", t.ID)
+	if strings.HasPrefix(r.URL.Path, "/admin/") { // same handler serves both routes; only admins can open /admin
+		dest = "/admin" + dest
+	}
+	http.Redirect(w, r, dest, http.StatusSeeOther)
 }
 
 func (me *Env) Games(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {

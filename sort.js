@@ -1,4 +1,7 @@
 (function () {
+  // Cells without a number (an unplayed game's score) sort below 0.
+  function num(s) { var n = parseFloat(s); return isNaN(n) ? -1 : n; }
+
   function makeSortable(table) {
     var ths = Array.from(table.querySelectorAll('tr:first-child th'));
     if (!ths.length) return;
@@ -21,7 +24,7 @@
         rows.sort(function (a, b) {
           var av = a.cells[col] ? a.cells[col].textContent.trim() : '';
           var bv = b.cells[col] ? b.cells[col].textContent.trim() : '';
-          if (isNum) return (parseFloat(av) || 0) - (parseFloat(bv) || 0);
+          if (isNum) return num(av) - num(bv);
           return av.localeCompare(bv, undefined, {sensitivity: 'base'});
         });
         if (!ascending) rows.reverse();

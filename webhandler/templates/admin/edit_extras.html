@@ -7,7 +7,7 @@
 {{.CSRFField}}
 <div id="editor" style="height:400px;margin-bottom:1em;"></div>
 <input type="hidden" name="extras_html" id="extras_html_input">
-<textarea id="existing_content" style="display:none">{{.Tournament.ExtrasHTML}}</textarea>
+<textarea id="existing_content" style="display:none">{{.Tournament.ExtrasHTML | cleanHTML}}</textarea>
 <input type="submit" value="Save">
 &nbsp;<a href="/tournaments/{{.Tournament.ID}}/extras">View</a>
 &nbsp;<a href="/admin/tournaments/{{.Tournament.ID}}">Cancel</a>

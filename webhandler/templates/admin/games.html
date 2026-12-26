@@ -1,16 +1,16 @@
 {{define "adminGames"}}
 {{template "header" .}}
-<table border="1" cellpadding="1" cellspacing="0" class="tw-sortable">
+<table border="1" cellpadding="1" cellspacing="0" class="tw-sortable tw-stack">
 <tr><th>Home Team</th><th data-sort="number">Home Score</th><th>Away Team</th><th data-sort="number">Away Score</th><th>Location</th><th>Start Time</th><th>Umpire</th><th>Score Game</th><th>Edit</th>{{if not $.DisableDelete}}<th>Delete</th>{{end}}</tr>
 {{range .Games}}
 <tr>
-  <td>{{.HomeTeam.Name}} - {{.HomeTeam.Coach}}{{if and .ScrimmageTeamID (eq .ScrimmageTeamID .HomeTeam.ID)}} <em style="color:#888;font-size:0.85em;">(non-counting)</em>{{end}}</td>
-  <td>{{.HomeScore}}</td>
-  <td>{{.AwayTeam.Name}} - {{.AwayTeam.Coach}}{{if and .ScrimmageTeamID (eq .ScrimmageTeamID .AwayTeam.ID)}} <em style="color:#888;font-size:0.85em;">(non-counting)</em>{{end}}</td>
-  <td>{{.AwayScore}}</td>
-  <td>{{.Location}}</td>
-  <td>{{formatTime .Start}}</td>
-  <td>{{.Umpire}}</td>
+  <td data-label="Home">{{.HomeTeam.Name}} - {{.HomeTeam.Coach}}{{if and .ScrimmageTeamID (eq .ScrimmageTeamID .HomeTeam.ID)}} <em style="color:#888;font-size:0.85em;">(non-counting)</em>{{end}}</td>
+  <td data-label="Home score">{{if .Scored}}{{.HomeScore}}{{else}}&ndash;{{end}}</td>
+  <td data-label="Away">{{.AwayTeam.Name}} - {{.AwayTeam.Coach}}{{if and .ScrimmageTeamID (eq .ScrimmageTeamID .AwayTeam.ID)}} <em style="color:#888;font-size:0.85em;">(non-counting)</em>{{end}}</td>
+  <td data-label="Away score">{{if .Scored}}{{.AwayScore}}{{else}}&ndash;{{end}}</td>
+  <td data-label="Location">{{.Location}}</td>
+  <td data-label="Start">{{formatTime .Start}}</td>
+  <td data-label="Umpire">{{.Umpire}}</td>
   <td><a href="/admin/tournaments/{{$.Tournament.ID}}/games/{{.ID}}/score">Score Game</a></td>
   <td><a href="/admin/tournaments/{{$.Tournament.ID}}/games/{{.ID}}/edit">Edit</a></td>
   {{if not $.DisableDelete}}<td>
