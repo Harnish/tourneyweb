@@ -27,6 +27,7 @@ type DB interface {
 	ReturnDivisions(tournamentID int) []Division
 	ReturnDivisionByID(id int) Division
 	SetDivisionPhase(id int, phase string)
+	SetDivisionGameMinutes(id, minutes int)
 
 	// Teams
 	AddTeam(tournamentID, divisionID int, name, coach string)
@@ -60,6 +61,7 @@ type DB interface {
 	AllGames(tournamentID int) []Game
 	ScoreGame(gid, hscore, ascore int)
 	SetGameScrimmage(gameID, teamID int)
+	SetGamePlayStatus(id int, status string)
 	DeleteTeamScore(gameID int)
 	AddTeamScore(tournamentID, divisionID, teamID, opponentID, gameID, teamScore, opponentScore int)
 	DidTeamABeatTeamB(teamAID, teamBID int) (bool, bool)

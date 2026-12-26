@@ -12,6 +12,7 @@ var (
 	ErrNotYourGame = errors.New("not your game")
 	ErrBadScore    = errors.New("scores must be 0-40")
 	ErrBracketTie  = errors.New("a bracket game cannot end in a tie")
+	ErrGameOff     = errors.New("game is postponed or cancelled")
 	ErrSaveFailed  = errors.New("could not save the score report")
 )
 
@@ -77,6 +78,9 @@ func (me *Env) submitCoachScore(g mydb.Game, reporter string, user TWUser, home,
 	if cur.ScoreStatus == "confirmed" || cur.ScoreStatus == "final" {
 		return ErrScoreLocked
 	}
+	if cur.Off() {
+		return ErrGameOff
+	}
 	if !validScore(home, away) {
 		return ErrBadScore
 	}
@@ -135,6 +139,9 @@ func (me *Env) submitUmpireScore(g mydb.Game, user TWUser, home, away int) error
 	}
 	if cur.ScoreStatus == "confirmed" || cur.ScoreStatus == "final" {
 		return ErrScoreLocked
+	}
+	if cur.Off() {
+		return ErrGameOff
 	}
 	if !validScore(home, away) {
 		return ErrBadScore

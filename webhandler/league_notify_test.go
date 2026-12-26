@@ -37,7 +37,7 @@ func TestRescheduleNotifiesCoachesAndFollowers(t *testing.T) {
 	divFan := f.follower(t, "divfan", "division", f.did)
 	teamFan := f.follower(t, "teamfan", "team", g.AwayTeam.ID)
 	stranger := f.follower(t, "stranger", "tournament", f.tid)
-	f.env.notifyLeagueReschedule(g, moved(g), f.director)
+	f.env.notifyReschedule(g, moved(g), f.director)
 	for name, id := range map[string]int{"home coach": f.homeCoach.ID, "away coach": f.awayCoach.ID, "division follower": divFan, "team follower": teamFan} {
 		got := f.resched(id)
 		if len(got) != 1 || !strings.Contains(got[0].Message, "Was:") || !strings.Contains(got[0].Message, "Now:") {
@@ -53,22 +53,22 @@ func TestNoRescheduleNoticeWhenNothingMoved(t *testing.T) {
 	f := entryFixture(t)
 	defer f.restore()
 	g := f.leagueGame()
-	f.env.notifyLeagueReschedule(g, g, f.director)
+	f.env.notifyReschedule(g, g, f.director)
 	same := g
 	same.Start = g.Start.In(time.FixedZone("x", 3600)) // same instant, different zone
-	f.env.notifyLeagueReschedule(g, same, f.director)
+	f.env.notifyReschedule(g, same, f.director)
 	if len(f.resched(f.homeCoach.ID)) != 0 {
 		t.Fatal("no notice when time and field are unchanged")
 	}
 }
 
-func TestNoRescheduleNoticeForPlainTournament(t *testing.T) {
+func TestRescheduleNoticeForPlainTournament(t *testing.T) {
 	f := entryFixture(t)
 	defer f.restore()
 	g := f.cur()
-	f.env.notifyLeagueReschedule(g, moved(g), f.director)
-	if len(f.resched(f.homeCoach.ID)) != 0 {
-		t.Fatal("tournaments keep today's behavior")
+	f.env.notifyReschedule(g, moved(g), f.director)
+	if len(f.resched(f.homeCoach.ID)) != 1 {
+		t.Fatal("tournament coaches hear about a moved game too")
 	}
 }
 
@@ -80,7 +80,7 @@ func TestFieldOnlyChangeAndScoredGameStillNotify(t *testing.T) {
 	g = f.cur()
 	field := g
 	field.Location = "Field 9"
-	f.env.notifyLeagueReschedule(g, field, f.director)
+	f.env.notifyReschedule(g, field, f.director)
 	if len(f.resched(f.homeCoach.ID)) != 1 {
 		t.Fatal("a field change on a scored game still notifies")
 	}
@@ -92,7 +92,7 @@ func TestCoachWhoAlsoFollowsGetsOneNotice(t *testing.T) {
 	g := f.leagueGame()
 	f.db.AddFollow(f.homeCoach.ID, "team", g.HomeTeam.ID)
 	f.db.AddFollow(f.homeCoach.ID, "division", f.did)
-	f.env.notifyLeagueReschedule(g, moved(g), f.director)
+	f.env.notifyReschedule(g, moved(g), f.director)
 	if n := len(f.resched(f.homeCoach.ID)); n != 1 {
 		t.Fatalf("got %d notices", n)
 	}
@@ -106,7 +106,7 @@ func TestMutedFollowerSkippedButCoachAlwaysGets(t *testing.T) {
 	f.db.SetMuteFollowAlerts(fan, true)
 	f.db.AddFollow(f.homeCoach.ID, "team", g.HomeTeam.ID)
 	f.db.SetMuteFollowAlerts(f.homeCoach.ID, true)
-	f.env.notifyLeagueReschedule(g, moved(g), f.director)
+	f.env.notifyReschedule(g, moved(g), f.director)
 	if len(f.resched(fan)) != 0 || len(f.resched(f.homeCoach.ID)) != 1 {
 		t.Fatalf("fan %d coach %d", len(f.resched(fan)), len(f.resched(f.homeCoach.ID)))
 	}
@@ -130,7 +130,7 @@ func TestTeamWithoutCoachAccountNotifiesFollowersOnly(t *testing.T) {
 	gid := f.db.AddGame(f.tid, f.did, c, d, "F2", time.Now().Add(48*time.Hour), "")
 	g := f.db.ReturnGameByID(gid)
 	fan := f.follower(t, "fan", "team", c)
-	f.env.notifyLeagueReschedule(g, moved(g), f.director)
+	f.env.notifyReschedule(g, moved(g), f.director)
 	if len(f.resched(fan)) != 1 {
 		t.Fatal("followers still hear about it")
 	}
@@ -143,7 +143,7 @@ func TestFollowerRescheduleNoticeCarriesUnfollowLink(t *testing.T) {
 	f.env.BaseURL = "https://tw.example"
 	g := f.leagueGame()
 	fan := f.follower(t, "fan", "division", f.did)
-	f.env.notifyLeagueReschedule(g, moved(g), f.director)
+	f.env.notifyReschedule(g, moved(g), f.director)
 	got := f.resched(fan)
 	if len(got) != 1 || !strings.Contains(got[0].Message, "https://tw.example/unfollow?t=") {
 		t.Fatalf("%+v", got)

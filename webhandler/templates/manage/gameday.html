@@ -1,0 +1,93 @@
+{{define "playStatus"}}{{if .PlayStatus}} <strong class="tw-off">{{if eq .PlayStatus "postponed"}}Postponed{{else}}Cancelled{{end}}</strong>{{end}}{{end}}
+
+{{define "gameDay"}}
+{{template "header" .}}
+<h1>Game Day</h1>
+{{if .Notice}}<div class="alert alert-info" role="status">{{.Notice}}</div>{{end}}
+{{if not .Days}}
+<p>No games have a date yet. <a href="/tournaments/{{.Tournament.ID}}/manage/divisions">Schedule games</a> first.</p>
+{{else}}
+<form method="get" class="tw-filter">
+  <div><label for="day">Day</label>
+  <select id="day" name="day">{{range .Days}}<option value="{{.Value}}"{{if eq .Value $.Day}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+  <div><label for="field">Field</label>
+  <select id="field" name="field"><option value="">All fields</option>{{range .Fields}}<option value="{{.}}"{{if eq . $.Field}} selected{{end}}>{{.}}</option>{{end}}</select></div>
+  <button type="submit" class="tw-btn-plain">Show</button>
+</form>
+{{if .Games}}
+<form method="post" action="/tournaments/{{.Tournament.ID}}/manage/gameday" id="gameday-form">
+{{.CSRFField}}
+<input type="hidden" name="day" value="{{.Day}}">
+<input type="hidden" name="field" value="{{.Field}}">
+<label class="tw-check"><input type="checkbox" id="all-games"> Select all unplayed games</label>
+<ul class="tw-pick">
+{{range .Games}}
+<li><label>
+  <input type="checkbox" name="game" value="{{.ID}}"{{if .Scored}} disabled{{end}}>
+  <span><strong>{{.Start.Format "3:04 PM"}}</strong> {{.HomeTeam.Name}} vs {{.AwayTeam.Name}}{{template "playStatus" .}}
+  <small>{{.Division.Name}}{{if .Location}} &middot; {{.Location}}{{end}}{{if .Scored}} &middot; played {{.HomeScore}}&ndash;{{.AwayScore}}{{end}}</small></span>
+</label></li>
+{{end}}
+</ul>
+<p><label for="reason">Reason (optional, included in the notice)</label>
+<input type="text" id="reason" name="reason" maxlength="300" placeholder="Lightning delay"></p>
+<fieldset class="tw-actions">
+  <legend>Move selected games</legend>
+  <label for="minutes">Minutes later (use a minus sign for earlier)</label>
+  <input type="number" id="minutes" name="minutes" value="30" min="-1440" max="1440" step="5">
+  <button type="submit" name="action" value="shift">Move games</button>
+</fieldset>
+<fieldset class="tw-actions">
+  <legend>Change selected games</legend>
+  <button type="submit" name="action" value="postpone">Postpone</button>
+  <button type="submit" name="action" value="restore" class="tw-btn-plain">Put back on</button>
+  <button type="submit" name="action" value="cancel" class="tw-btn-danger">Cancel games</button>
+</fieldset>
+<p><small>Coaches, followers and assigned umpires each get one notice listing their games.</small></p>
+</form>
+<script>
+(function () {
+  var form = document.getElementById('gameday-form');
+  document.getElementById('all-games').addEventListener('change', function (e) {
+    form.querySelectorAll('input[name=game]:not(:disabled)').forEach(function (c) { c.checked = e.target.checked; });
+  });
+  form.addEventListener('submit', function (e) {
+    var n = form.querySelectorAll('input[name=game]:checked').length;
+    var what = e.submitter ? e.submitter.textContent : 'Change';
+    if (n && !confirm(what + ': ' + n + ' game' + (n === 1 ? '' : 's') + '? Everyone involved will be notified.')) e.preventDefault();
+  });
+}());
+</script>
+{{else}}
+<p>No games on this field that day.</p>
+{{end}}
+{{end}}
+<p><a href="/tournaments/{{.Tournament.ID}}/manage/message">Message teams</a> &middot; <a href="/tournaments/{{.Tournament.ID}}/manage">Back to manage</a></p>
+{{template "footer" .}}
+{{end}}
+
+{{define "manageMessage"}}
+{{template "header" .}}
+<h1>Message Teams</h1>
+{{if .Sent}}<div class="alert alert-info" role="status">{{.Sent}}</div>{{end}}
+{{if eq .Tournament.Status "draft"}}
+<p>Publish the tournament before messaging teams.</p>
+{{else}}
+<p>Coaches with an account get this in their inbox and by email. Coaches typed in as a name only can't be reached.</p>
+<form method="post" onsubmit="return confirm('Send this message now?')">
+{{.CSRFField}}
+<p><label for="division">Send to</label>
+<select id="division" name="division"><option value="0">All divisions</option>{{range .Divisions}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></p>
+<label class="tw-check"><input type="checkbox" name="followers" value="1" checked> Also followers of these teams and divisions</label>
+<label class="tw-check"><input type="checkbox" name="crew" value="1"> Also umpires and helpers on upcoming games</label>
+<label class="tw-check"><input type="checkbox" name="news" value="1"> Also post it as public tournament news</label>
+<p><label for="subject">Subject</label>
+<input type="text" id="subject" name="subject" maxlength="120" required></p>
+<p><label for="body">Message</label>
+<textarea id="body" name="body" rows="6" maxlength="2000" required></textarea></p>
+<p><input type="submit" value="Send message"></p>
+</form>
+{{end}}
+<p><a href="/tournaments/{{.Tournament.ID}}/manage">Back to manage</a></p>
+{{template "footer" .}}
+{{end}}

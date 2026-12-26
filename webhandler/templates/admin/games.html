@@ -9,7 +9,7 @@
   <td data-label="Away">{{.AwayTeam.Name}} - {{.AwayTeam.Coach}}{{if and .ScrimmageTeamID (eq .ScrimmageTeamID .AwayTeam.ID)}} <em style="color:#888;font-size:0.85em;">(non-counting)</em>{{end}}</td>
   <td data-label="Away score">{{if .Scored}}{{.AwayScore}}{{else}}&ndash;{{end}}</td>
   <td data-label="Location">{{.Location}}</td>
-  <td data-label="Start">{{formatTime .Start}}</td>
+  <td data-label="Start">{{formatTime .Start}}{{template "playStatus" .}}</td>
   <td data-label="Umpire">{{.Umpire}}</td>
   <td><a href="/admin/tournaments/{{$.Tournament.ID}}/games/{{.ID}}/score">Score Game</a></td>
   <td><a href="/admin/tournaments/{{$.Tournament.ID}}/games/{{.ID}}/edit">Edit</a></td>

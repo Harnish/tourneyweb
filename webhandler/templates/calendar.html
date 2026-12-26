@@ -45,7 +45,7 @@
       <div class="cal-daynum"><span class="cal-short">{{.Date.Day}}</span><span class="cal-long">{{.Date.Format "Mon, Jan 2"}}</span></div>
       {{range .Games}}
       <a class="cal-game" href="/tournaments/{{$.Tournament.ID}}/teams/{{.HomeTeam.ID}}">
-        <span class="cal-game-time">{{.Start.Format "3:04 PM"}}</span> {{.HomeTeam.Name}} vs {{.AwayTeam.Name}}
+        <span class="cal-game-time">{{.Start.Format "3:04 PM"}}</span> {{.HomeTeam.Name}} vs {{.AwayTeam.Name}}{{template "playStatus" .}}
       </a>
       {{end}}
     </div>

@@ -274,6 +274,7 @@ func (f *FakeDB) AddDivision(tournamentID int, name string) int {
 	defer f.mu.Unlock()
 	id := f.newID()
 	f.divisions[id] = Division{
+		GameMinutes:     120,
 		ID:              id,
 		TournamentID:    tournamentID,
 		Name:            name,
@@ -584,6 +585,9 @@ func (f *FakeDB) UpdateGame(id, divisionID, homeTeamID, awayTeamID int, location
 	g.HomeTeam = f.teams[homeTeamID]
 	g.AwayTeam = f.teams[awayTeamID]
 	g.Location = location
+	if g.PlayStatus == Postponed && !g.Start.Equal(startTime) {
+		g.PlayStatus = ""
+	}
 	g.Start = startTime
 	g.Umpire = umpire
 	f.games[id] = g
@@ -617,6 +621,15 @@ func (f *FakeDB) AllGames(tournamentID int) []Game {
 	return out
 }
 
+func (f *FakeDB) SetGamePlayStatus(id int, status string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if g, ok := f.games[id]; ok {
+		g.PlayStatus = status
+		f.games[id] = g
+	}
+}
+
 func (f *FakeDB) SetGameScrimmage(gameID, teamID int) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -636,6 +649,7 @@ func (f *FakeDB) ScoreGame(gid, hscore, ascore int) {
 	g.HomeScore = hscore
 	g.AwayScore = ascore
 	g.Scored = true
+	g.PlayStatus = ""
 	f.games[gid] = g
 	f.removeGamesByTeamLocked(gid)
 	if g.ScrimmageTeamID != g.HomeTeam.ID {
@@ -1364,6 +1378,23 @@ func (f *FakeDB) GetBracketGames(bracketID int) []BracketGame {
 		return out[i].Position < out[j].Position
 	})
 	return out
+}
+
+func (f *FakeDB) SetDivisionGameMinutes(id, minutes int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	d, ok := f.divisions[id]
+	if !ok {
+		return
+	}
+	d.GameMinutes = ClampGameMinutes(minutes)
+	f.divisions[id] = d
+	for gid, g := range f.games { // games carry a copy of their division
+		if g.Division.ID == id {
+			g.Division.GameMinutes = d.GameMinutes
+			f.games[gid] = g
+		}
+	}
 }
 
 func (f *FakeDB) SetDivisionPhase(id int, phase string) {

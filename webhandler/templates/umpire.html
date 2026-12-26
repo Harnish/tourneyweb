@@ -5,7 +5,7 @@
 <tr><th>Time</th><th>Role</th><th>Tournament</th><th>Game</th><th>Field</th><th>Partner</th><th>Status</th></tr>
 {{range .Rows}}
 <tr>
-  <td>{{formatTime .Game.Start}}</td>
+  <td>{{formatTime .Game.Start}}{{template "playStatus" .Game}}</td>
   <td>{{.RoleName}}</td>
   <td>{{.TournamentName}}</td>
   <td>{{.Game.HomeTeam.Name}} vs {{.Game.AwayTeam.Name}} ({{.Game.Division.Name}})</td>

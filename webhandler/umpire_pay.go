@@ -89,7 +89,7 @@ func (me *Env) buildPayReport(tournamentID int) []payUmpire {
 	var keys []string
 	for _, s := range me.DB.UmpireSlotsForTournament(tournamentID) {
 		g, ok := games[s.GameID]
-		if !ok || s.Status == "declined" {
+		if !ok || s.Status == "declined" || g.Off() {
 			continue
 		}
 		key, name := "", ""

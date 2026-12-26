@@ -7,6 +7,7 @@ import (
 	"html"
 	"log/slog"
 	"strconv"
+	"strings"
 
 	"gopkg.in/gomail.v2"
 )
@@ -109,7 +110,7 @@ func (s *EmailService) SendUmpireNotice(toEmail, subject, message, link string) 
   <a href="%s" style="background-color:#2a6099;color:white;padding:12px 24px;text-decoration:none;border-radius:6px;display:inline-block;">Open in TourneyWeb</a>
 </p>
 <p style="color:#6b7280;font-size:.85em;">Or copy this link: %s</p>
-</body></html>`, html.EscapeString(subject), html.EscapeString(message), url, url)
+</body></html>`, html.EscapeString(subject), strings.ReplaceAll(html.EscapeString(message), "\n", "<br>"), url, url)
 	return s.sendEmail(toEmail, subject, body)
 }
 
