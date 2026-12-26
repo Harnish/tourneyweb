@@ -585,6 +585,9 @@ func (f *FakeDB) UpdateGame(id, divisionID, homeTeamID, awayTeamID int, location
 	g.HomeTeam = f.teams[homeTeamID]
 	g.AwayTeam = f.teams[awayTeamID]
 	g.Location = location
+	if g.PlayStatus == Postponed && !g.Start.Equal(startTime) {
+		g.PlayStatus = ""
+	}
 	g.Start = startTime
 	g.Umpire = umpire
 	f.games[id] = g
@@ -618,6 +621,15 @@ func (f *FakeDB) AllGames(tournamentID int) []Game {
 	return out
 }
 
+func (f *FakeDB) SetGamePlayStatus(id int, status string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if g, ok := f.games[id]; ok {
+		g.PlayStatus = status
+		f.games[id] = g
+	}
+}
+
 func (f *FakeDB) SetGameScrimmage(gameID, teamID int) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -637,6 +649,7 @@ func (f *FakeDB) ScoreGame(gid, hscore, ascore int) {
 	g.HomeScore = hscore
 	g.AwayScore = ascore
 	g.Scored = true
+	g.PlayStatus = ""
 	f.games[gid] = g
 	f.removeGamesByTeamLocked(gid)
 	if g.ScrimmageTeamID != g.HomeTeam.ID {

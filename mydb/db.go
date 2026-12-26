@@ -61,6 +61,7 @@ type DB interface {
 	AllGames(tournamentID int) []Game
 	ScoreGame(gid, hscore, ascore int)
 	SetGameScrimmage(gameID, teamID int)
+	SetGamePlayStatus(id int, status string)
 	DeleteTeamScore(gameID int)
 	AddTeamScore(tournamentID, divisionID, teamID, opponentID, gameID, teamScore, opponentScore int)
 	DidTeamABeatTeamB(teamAID, teamBID int) (bool, bool)

@@ -19,10 +19,19 @@ type Game struct {
 	HomeScore        int
 	Scored           bool
 	ScrimmageTeamID  int // team ID for whom this game doesn't count; 0 = counts for both
+	PlayStatus       string // "" on schedule, Postponed or Cancelled
 	ScoreStatus      string // "" unscored, reported, confirmed, disputed, final
 }
 
-const gameSelect = `SELECT id, tournament_id, division_id, home_team_id, away_team_id, location, start_time, umpire, home_score, away_score, COALESCE(scrimmage_team_id,0), score_status FROM games`
+const (
+	Postponed = "postponed"
+	Cancelled = "cancelled"
+)
+
+// Off reports whether the game is not being played as scheduled, so it frees its field, teams and crew.
+func (g Game) Off() bool { return g.PlayStatus != "" }
+
+const gameSelect = `SELECT id, tournament_id, division_id, home_team_id, away_team_id, location, start_time, umpire, home_score, away_score, COALESCE(scrimmage_team_id,0), score_status, play_status FROM games`
 
 func (me *MyDB) scanGames(rows *sql.Rows) []Game {
 	var out []Game
@@ -31,7 +40,7 @@ func (me *MyDB) scanGames(rows *sql.Rows) []Game {
 		var hid, aid, did int
 		var homeScore, awayScore sql.NullInt64
 		var startTime sql.NullTime
-		if err := rows.Scan(&g.ID, &g.TournamentID, &did, &hid, &aid, &g.Location, &startTime, &g.Umpire, &homeScore, &awayScore, &g.ScrimmageTeamID, &g.ScoreStatus); err != nil {
+		if err := rows.Scan(&g.ID, &g.TournamentID, &did, &hid, &aid, &g.Location, &startTime, &g.Umpire, &homeScore, &awayScore, &g.ScrimmageTeamID, &g.ScoreStatus, &g.PlayStatus); err != nil {
 			slog.Error("scanGames", "err", err)
 			continue
 		}
@@ -112,6 +121,7 @@ func (me *MyDB) SetGameScrimmage(gameID, teamID int) {
 	}
 }
 
+// UpdateGame saves an edited game. Giving a postponed game a new time puts it back on the schedule.
 func (me *MyDB) UpdateGame(id, divisionID, homeTeamID, awayTeamID int, location string, startTime time.Time, umpire string) {
 	var st interface{}
 	if !startTime.IsZero() {
@@ -119,7 +129,9 @@ func (me *MyDB) UpdateGame(id, divisionID, homeTeamID, awayTeamID int, location 
 	}
 	before := me.ReturnGameByID(id)
 	_, err := me.DB.Exec(
-		`UPDATE games SET division_id=$1, home_team_id=$2, away_team_id=$3, location=$4, start_time=$5, umpire=$6 WHERE id=$7`,
+		`UPDATE games SET division_id=$1, home_team_id=$2, away_team_id=$3, location=$4, umpire=$6,
+			play_status = CASE WHEN play_status='postponed' AND start_time IS DISTINCT FROM $5::timestamptz THEN '' ELSE play_status END,
+			start_time=$5 WHERE id=$7`,
 		divisionID, homeTeamID, awayTeamID, location, st, umpire, id,
 	)
 	if err != nil {
@@ -142,6 +154,12 @@ func (me *MyDB) UpdateGame(id, divisionID, homeTeamID, awayTeamID int, location 
 	}
 }
 
+func (me *MyDB) SetGamePlayStatus(id int, status string) {
+	if _, err := me.DB.Exec(`UPDATE games SET play_status=$1 WHERE id=$2`, status, id); err != nil {
+		slog.Error("SetGamePlayStatus", "err", err)
+	}
+}
+
 func (me *MyDB) AllGames(tournamentID int) []Game {
 	rows, err := me.DB.Query(gameSelect+` WHERE tournament_id=$1 ORDER BY start_time`, tournamentID)
 	if err != nil {
@@ -153,7 +171,7 @@ func (me *MyDB) AllGames(tournamentID int) []Game {
 
 func (me *MyDB) ScoreGame(gid, hscore, ascore int) {
 	_, err := me.DB.Exec(
-		`UPDATE games SET home_score=$1, away_score=$2 WHERE id=$3`,
+		`UPDATE games SET home_score=$1, away_score=$2, play_status='' WHERE id=$3`,
 		hscore, ascore, gid,
 	)
 	if err != nil {

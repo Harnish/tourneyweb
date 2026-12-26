@@ -7,7 +7,7 @@
 {{range .Items}}
 <tr{{if .ReadAt.IsZero}} style="font-weight:bold"{{end}}>
   <td>{{formatTime .CreatedAt}}</td>
-  <td>{{if .Link}}<a href="/notifications/{{.ID}}">{{.Subject}}</a>{{else}}{{.Subject}}{{end}}{{if .Message}}<br><span style="font-weight:normal">{{.Message}}</span>{{end}}</td>
+  <td>{{if .Link}}<a href="/notifications/{{.ID}}">{{.Subject}}</a>{{else}}{{.Subject}}{{end}}{{if .Message}}<br><span style="font-weight:normal;white-space:pre-line;overflow-wrap:anywhere">{{.Message}}</span>{{end}}</td>
 </tr>
 {{end}}
 </table>

@@ -76,7 +76,7 @@ func placeOnce(specs []gameSpec, busy []mydb.Game, opt scheduleOptions, jitter i
 	teamBusy := map[int][]span{}
 	fieldBusy := map[string][]span{}
 	for _, g := range busy {
-		if g.Start.IsZero() {
+		if g.Off() || g.Start.IsZero() {
 			continue
 		}
 		s := gameSpan(g)
@@ -162,7 +162,7 @@ func gameConflicts(games []mydb.Game, homeID, awayID int, field string, start ti
 	}
 	var out []string
 	for _, g := range games {
-		if g.ID == skipID || g.Start.IsZero() || !gameSpan(g).overlaps(start, start.Add(length)) {
+		if g.ID == skipID || g.Off() || g.Start.IsZero() || !gameSpan(g).overlaps(start, start.Add(length)) {
 			continue
 		}
 		when := fmt.Sprintf("%s vs %s at %s", g.HomeTeam.Name, g.AwayTeam.Name, g.Start.Format("Jan 2, 3:04 PM"))
@@ -201,6 +201,12 @@ func (me *Env) warnConflicts(w http.ResponseWriter, r *http.Request, t mydb.Tour
 	if len(conflicts) == 0 {
 		return false
 	}
+	me.showConflicts(w, r, t, conflicts)
+	return true
+}
+
+// showConflicts renders the "save anyway?" page, which reposts the submitted form with confirm_conflicts.
+func (me *Env) showConflicts(w http.ResponseWriter, r *http.Request, t mydb.Tournament, conflicts []string) {
 	data := conflictData{baseData: newBaseWithTournament(r, t), Conflicts: conflicts}
 	for name, vals := range r.PostForm {
 		if name == csrf.TemplateTag || name == "gorilla.csrf.Token" {
@@ -213,7 +219,6 @@ func (me *Env) warnConflicts(w http.ResponseWriter, r *http.Request, t mydb.Tour
 	sort.SliceStable(data.Fields, func(i, j int) bool { return data.Fields[i].Name < data.Fields[j].Name })
 	w.WriteHeader(http.StatusConflict)
 	me.render(w, "gameConflict", data)
-	return true
 }
 
 type previewGame struct {

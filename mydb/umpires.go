@@ -312,11 +312,11 @@ func umpireConflict(q rowQuerier, userID int, start time.Time, excludeGameID int
 	err := q.QueryRow(`SELECT EXISTS (
 		SELECT 1 FROM game_umpires gu JOIN games g ON g.id = gu.game_id
 		WHERE gu.user_id=$1 AND gu.status <> 'declined' AND g.id <> $4
-		  AND g.start_time > $2 AND g.start_time < $3)
+		  AND g.play_status='' AND g.start_time > $2 AND g.start_time < $3)
 		OR EXISTS (
 		SELECT 1 FROM game_role_slots gr JOIN games g ON g.id = gr.game_id
 		WHERE gr.user_id=$1 AND gr.status <> 'declined' AND g.id <> $4
-		  AND g.start_time > $2 AND g.start_time < $3)`,
+		  AND g.play_status='' AND g.start_time > $2 AND g.start_time < $3)`,
 		userID, start.Add(-umpireWindow), start.Add(umpireWindow), excludeGameID).Scan(&found)
 	if err != nil {
 		slog.Error("umpireConflict", "err", err)

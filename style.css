@@ -427,6 +427,29 @@ div[style*="background:#fff3cd"] {
 
 .tw-check { display: flex; align-items: center; gap: 0.5rem; min-height: 32px; margin: 0; color: var(--tw-text); }
 
+/* === Game day === */
+.tw-off { color: var(--tw-gold); font-size: 0.85em; }
+.tw-filter { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin-bottom: 1rem; }
+.tw-filter > div { flex: 1 1 160px; max-width: 300px; }
+.tw-pick { list-style: none; padding: 0; margin: 0.5rem 0 1rem; }
+.tw-pick label {
+  display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.4rem; padding: 0.6rem 0.9rem;
+  background: var(--tw-bg-card); border: 1px solid var(--tw-border); border-radius: 6px;
+  color: var(--tw-text); font-size: 0.95rem; cursor: pointer;
+}
+.tw-pick label:has(:checked) { border-color: var(--tw-gold); }
+.tw-pick label:has(:disabled) { cursor: default; }
+.tw-pick input, .tw-check input { width: 18px; height: 18px; flex-shrink: 0; }
+.tw-pick small { display: block; color: var(--tw-muted); }
+.tw-actions { border: 1px solid var(--tw-border); border-radius: 6px; padding: 0.75rem 1rem 1rem; margin-bottom: 1rem; }
+.tw-actions legend { width: auto; padding: 0 0.4rem; margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--tw-white); }
+.tw-actions label { display: block; }
+.tw-actions button, .tw-filter button { min-height: 40px; margin: 0.5rem 0.4rem 0 0; }
+button[type=submit].tw-btn-plain { background: transparent; border: 1px solid var(--tw-border-strong); color: var(--tw-text); }
+button[type=submit].tw-btn-plain:hover { background: var(--tw-bg-card); }
+button[type=submit].tw-btn-danger { background: #c0392b; color: #fff; }
+button[type=submit].tw-btn-danger:hover { background: #a93226; }
+
 /* === Phones === */
 @media (max-width: 640px) {
   .tw-nav, .tw-breadcrumb { padding-left: 1rem; padding-right: 1rem; }

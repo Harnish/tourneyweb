@@ -19,6 +19,9 @@ var sendNotice = func(me *Env, to, subject, msg, link string) error {
 // notifyWG lets tests wait for in-flight notifications.
 var notifyWG sync.WaitGroup
 
+// mailSlots caps simultaneous SMTP connections when a message goes to many people.
+var mailSlots = make(chan struct{}, 4)
+
 // notifyUser writes an in-app notification and emails the user. The inbox row is written synchronously;
 // the email goes out in the background and failures are only logged. Unknown users get nothing;
 // a user without an email address still gets the inbox row.
@@ -37,6 +40,8 @@ func (me *Env) notifyUser(userID int, subject, message, link string) {
 	notifyWG.Add(1)
 	go func() {
 		defer notifyWG.Done()
+		mailSlots <- struct{}{}
+		defer func() { <-mailSlots }()
 		if err := sendNotice(me, u.Email, subject, message, link); err != nil {
 			slog.Error("notification email failed", "to", u.Email, "err", err)
 		}

@@ -64,6 +64,8 @@ func writeScoreError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, ErrScoreLocked):
 		http.Error(w, "This score is already confirmed or final. Ask the tournament director to change it.", http.StatusConflict)
+	case errors.Is(err, ErrGameOff):
+		http.Error(w, "This game is postponed or cancelled. Ask the tournament director to put it back on the schedule.", http.StatusConflict)
 	case errors.Is(err, ErrNotYourGame):
 		http.Error(w, "Forbidden", http.StatusForbidden)
 	case errors.Is(err, ErrBadScore), errors.Is(err, ErrBracketTie):

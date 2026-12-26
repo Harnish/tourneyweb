@@ -40,7 +40,7 @@
   <td>{{.HomeTeam.Name}} {{.HomeTeam.Coach}}</td>
   <td>{{.AwayTeam.Name}} {{.AwayTeam.Coach}}</td>
   <td>{{.Location}}</td>
-  <td>{{formatTime .Start}}</td>
+  <td>{{formatTime .Start}}{{template "playStatus" .}}</td>
   <td>{{.Umpire}}</td>
   <td><a href="/admin/tournaments/{{$.Tournament.ID}}/games/{{.ID}}/score">Score</a></td>
   <td><a href="/admin/tournaments/{{$.Tournament.ID}}/games/{{.ID}}/edit">Edit</a></td>

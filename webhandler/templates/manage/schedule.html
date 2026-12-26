@@ -72,7 +72,7 @@
 <div class="alert alert-warning" role="alert">
 <ul style="margin:0">{{range .Conflicts}}<li>{{.}}</li>{{end}}</ul>
 </div>
-<p>The game has not been saved.</p>
+<p>Nothing has been saved.</p>
 <form method="post">
 {{.CSRFField}}
 {{range .Fields}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">

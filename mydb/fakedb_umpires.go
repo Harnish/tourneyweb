@@ -211,7 +211,7 @@ func (f *FakeDB) conflictLocked(userID int, start time.Time, excludeGameID int) 
 	}
 	check := func(gameID int) bool {
 		g, ok := f.games[gameID]
-		return ok && !g.Start.IsZero() && UmpireWindowsOverlap(start, g.Start)
+		return ok && !g.Off() && !g.Start.IsZero() && UmpireWindowsOverlap(start, g.Start)
 	}
 	for _, s := range f.umpSlots {
 		if s.UserID == userID && s.Status != "declined" && s.GameID != excludeGameID && check(s.GameID) {
