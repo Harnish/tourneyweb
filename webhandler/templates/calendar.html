@@ -12,6 +12,16 @@
 .cal-daynum { color:var(--tw-muted); font-weight:600; margin-bottom:2px; }
 .cal-game { display:block; margin-bottom:2px; line-height:1.25; }
 .cal-game-time { color:var(--tw-muted); }
+.cal-long { display:none; }
+/* Phones: a list of the days that have games */
+@media (max-width: 640px) {
+  .cal-grid { display:block; border:0; background:none; }
+  .cal-dow, .cal-day.empty, .cal-short { display:none; }
+  .cal-long { display:inline; }
+  .cal-day { min-height:0; padding:10px 12px; margin-bottom:8px; font-size:0.95em; border-radius:6px; }
+  .cal-day.out { opacity:1; }
+  .cal-game { padding:6px 0; }
+}
 </style>
 
 <div class="cal-nav">
@@ -31,8 +41,8 @@
   <div class="cal-dow">Sat</div>
   {{range .Weeks}}
     {{range .}}
-    <div class="cal-day{{if not .InMonth}} out{{end}}{{if eq (.Date.Format "2006-01-02") $.Today}} today{{end}}">
-      <div class="cal-daynum">{{.Date.Day}}</div>
+    <div class="cal-day{{if not .InMonth}} out{{end}}{{if not .Games}} empty{{end}}{{if eq (.Date.Format "2006-01-02") $.Today}} today{{end}}">
+      <div class="cal-daynum"><span class="cal-short">{{.Date.Day}}</span><span class="cal-long">{{.Date.Format "Mon, Jan 2"}}</span></div>
       {{range .Games}}
       <a class="cal-game" href="/tournaments/{{$.Tournament.ID}}/teams/{{.HomeTeam.ID}}">
         <span class="cal-game-time">{{.Start.Format "3:04 PM"}}</span> {{.HomeTeam.Name}} vs {{.AwayTeam.Name}}

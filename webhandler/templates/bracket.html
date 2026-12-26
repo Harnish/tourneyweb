@@ -1,32 +1,32 @@
 {{define "bracket"}}
 {{template "header" .}}
 <h1>{{.Division.Name}} — Bracket</h1>
-<p style="color:#666;font-size:0.9em;">{{if eq .Bracket.Format "double_elimination"}}Double elimination{{else}}Single elimination{{end}} · {{.Bracket.Size}}-team bracket</p>
+<p style="color:var(--tw-muted);font-size:0.9em;">{{if eq .Bracket.Format "double_elimination"}}Double elimination{{else}}Single elimination{{end}} · {{.Bracket.Size}}-team bracket</p>
 
 <style>
 .bracket { display:flex; align-items:stretch; gap:0; overflow-x:auto; padding-bottom:1em; }
 .b-round-wrap { display:flex; flex-direction:column; }
-.b-round-label { font-size:0.7em; text-transform:uppercase; letter-spacing:0.07em; color:#888; font-weight:600; text-align:center; margin-bottom:0.5em; white-space:nowrap; }
+.b-round-label { font-size:0.7em; text-transform:uppercase; letter-spacing:0.07em; color:var(--tw-muted); font-weight:600; text-align:center; margin-bottom:0.5em; white-space:nowrap; }
 .b-round { display:flex; flex-direction:column; justify-content:space-evenly; flex:1; gap:12px; }
 .matchup { display:flex; flex-direction:column; }
 .team-slot {
-  border:1px solid #d0d4dc; background:#fff; padding:6px 10px;
+  border:1px solid var(--tw-border-strong); background:var(--tw-bg-card); color:var(--tw-text); padding:6px 10px;
   font-size:0.82em; width:150px; display:flex; justify-content:space-between;
   align-items:center; gap:0.4em; box-sizing:border-box;
 }
 .team-slot:first-child { border-radius:4px 4px 0 0; border-bottom:none; }
 .team-slot:last-child  { border-radius:0 0 4px 4px; }
-.team-slot.winner { background:#eff6ff; border-color:#2563eb; font-weight:600; color:#1d4ed8; }
-.team-slot.tbd    { background:#fafafa; color:#aaa; font-style:italic; border-style:dashed; }
-.team-slot.bye    { background:#f3f4f6; color:#999; border-style:dashed; }
-.score { font-size:0.75em; color:#666; }
-.score.win { color:#2563eb; font-weight:700; }
+.team-slot.winner { background:var(--tw-bg-nav); border-color:var(--tw-gold); font-weight:600; color:var(--tw-white); }
+.team-slot.tbd    { background:transparent; color:var(--tw-muted); font-style:italic; border-style:dashed; }
+.team-slot.bye    { background:transparent; color:var(--tw-muted); border-style:dashed; }
+.score { font-weight:600; color:var(--tw-text); }
+.score.win { color:var(--tw-gold); font-weight:700; }
 .connector-col { display:flex; flex-direction:column; justify-content:space-evenly; width:24px; }
 .connector { display:flex; flex-direction:column; flex:1; min-height:40px; }
-.connector-top    { flex:1; border-right:2px solid #ccc; border-bottom:2px solid #ccc; border-radius:0 0 4px 0; }
-.connector-bottom { flex:1; border-right:2px solid #ccc; border-top:2px solid #ccc; border-radius:0 4px 0 0; }
-.champion-box { border:2px solid #d97706; background:#fffbeb; padding:10px 14px; border-radius:6px; text-align:center; font-size:0.85em; color:#92400e; font-weight:700; min-width:80px; display:inline-block; margin-top:0.75em; }
-.b-section-label { font-size:0.95em; color:#444; font-weight:600; margin:1.5em 0 0.25em; }
+.connector-top    { flex:1; border-right:2px solid var(--tw-border-strong); border-bottom:2px solid var(--tw-border-strong); border-radius:0 0 4px 0; }
+.connector-bottom { flex:1; border-right:2px solid var(--tw-border-strong); border-top:2px solid var(--tw-border-strong); border-radius:0 4px 0 0; }
+.champion-box { border:2px solid var(--tw-gold); background:var(--tw-bg-card); padding:10px 14px; border-radius:6px; text-align:center; font-size:0.85em; color:var(--tw-gold); font-weight:700; min-width:80px; display:inline-block; margin-top:0.75em; }
+.b-section-label { font-size:0.95em; color:var(--tw-white); font-weight:600; margin:1.5em 0 0.25em; }
 </style>
 
 {{if eq .Bracket.Format "double_elimination"}}
@@ -50,7 +50,7 @@
 {{end}}
 {{end}}
 
-<p style="color:#888;font-size:0.85em;">Seeded by: {{.SeedLabel}}</p>
+<p style="color:var(--tw-muted);font-size:0.85em;">Seeded by: {{.SeedLabel}}</p>
 
 <p><a href="/tournaments/{{.Tournament.ID}}/divisions/{{.Division.ID}}">← Back to Division</a></p>
 {{template "footer" .}}

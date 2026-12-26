@@ -8,7 +8,7 @@
 <tr><td>Title</td><td><input type="text" name="title" value="{{.Item.Title}}" required size="50"></td></tr>
 </table>
 <div id="editor" style="height:200px;margin-bottom:1em;"></div>
-<textarea id="existing_content" style="display:none">{{.Item.Body}}</textarea>
+<textarea id="existing_content" style="display:none">{{.Item.Body | cleanHTML}}</textarea>
 <input type="hidden" name="news_html" id="news_html_input">
 <input type="submit" value="Save">
 &nbsp;<a href="/admin/news">Cancel</a>

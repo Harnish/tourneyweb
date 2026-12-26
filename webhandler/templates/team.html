@@ -1,15 +1,15 @@
 {{define "team"}}
 {{template "header" .}}
 <br>{{.Team.Name}} {{.Team.Coach}} {{.Team.Division.Name}} {{template "followButton" ($.Follow "team" .Team.ID)}}<br>
-<table class="tw-sortable">
+<table class="tw-sortable tw-stack">
 <tr><th>Home</th><th>Away</th><th>Location</th><th>Start time</th><th>Umpire</th></tr>
 {{range .Games}}
 <tr>
-  <td>{{.HomeTeam.Name}}{{if and .ScrimmageTeamID (eq .ScrimmageTeamID .HomeTeam.ID)}} <em style="color:#888;font-size:0.85em;">(non-counting)</em>{{end}}</td>
-  <td>{{.AwayTeam.Name}}{{if and .ScrimmageTeamID (eq .ScrimmageTeamID .AwayTeam.ID)}} <em style="color:#888;font-size:0.85em;">(non-counting)</em>{{end}}</td>
-  <td>{{.Location}}</td>
-  <td>{{formatTime .Start}}</td>
-  <td>{{.Umpire}}</td>
+  <td data-label="Home">{{.HomeTeam.Name}}{{if and .ScrimmageTeamID (eq .ScrimmageTeamID .HomeTeam.ID)}} <em style="color:#888;font-size:0.85em;">(non-counting)</em>{{end}}</td>
+  <td data-label="Away">{{.AwayTeam.Name}}{{if and .ScrimmageTeamID (eq .ScrimmageTeamID .AwayTeam.ID)}} <em style="color:#888;font-size:0.85em;">(non-counting)</em>{{end}}</td>
+  <td data-label="Location">{{.Location}}</td>
+  <td data-label="Start">{{formatTime .Start}}</td>
+  <td data-label="Umpire">{{.Umpire}}</td>
 </tr>
 {{end}}
 </table>
