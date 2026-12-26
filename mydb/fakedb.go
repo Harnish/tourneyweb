@@ -274,6 +274,7 @@ func (f *FakeDB) AddDivision(tournamentID int, name string) int {
 	defer f.mu.Unlock()
 	id := f.newID()
 	f.divisions[id] = Division{
+		GameMinutes:     120,
 		ID:              id,
 		TournamentID:    tournamentID,
 		Name:            name,
@@ -1364,6 +1365,23 @@ func (f *FakeDB) GetBracketGames(bracketID int) []BracketGame {
 		return out[i].Position < out[j].Position
 	})
 	return out
+}
+
+func (f *FakeDB) SetDivisionGameMinutes(id, minutes int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	d, ok := f.divisions[id]
+	if !ok {
+		return
+	}
+	d.GameMinutes = ClampGameMinutes(minutes)
+	f.divisions[id] = d
+	for gid, g := range f.games { // games carry a copy of their division
+		if g.Division.ID == id {
+			g.Division.GameMinutes = d.GameMinutes
+			f.games[gid] = g
+		}
+	}
 }
 
 func (f *FakeDB) SetDivisionPhase(id int, phase string) {

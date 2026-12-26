@@ -311,6 +311,7 @@ var pgmigrations = []string{
 	`ALTER TABLE users ADD COLUMN IF NOT EXISTS cert_linked_at TIMESTAMPTZ`,
 	`ALTER TABLE users ADD COLUMN IF NOT EXISTS cert_expires_on DATE`,
 	`ALTER TABLE divisions ADD COLUMN IF NOT EXISTS umpires_needed INTEGER NOT NULL DEFAULT 1`,
+	`ALTER TABLE divisions ADD COLUMN IF NOT EXISTS game_minutes INTEGER NOT NULL DEFAULT 120`,
 	`INSERT INTO game_umpires (game_id, slot, free_name, status)
 	 SELECT id, 1, umpire, 'accepted' FROM games g
 	 WHERE umpire <> '' AND NOT EXISTS (SELECT 1 FROM game_umpires WHERE game_id = g.id)`,

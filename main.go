@@ -189,7 +189,7 @@ func main() {
 	router.GET("/admin/tournaments/:tid/games", wh.AdminGames)
 	router.GET("/admin/tournaments/:tid/divisions/:did/games/new", wh.CreateGame)
 	router.POST("/admin/tournaments/:tid/games", wh.CreateGameSubmit)
-	router.POST("/admin/tournaments/:tid/divisions/:did/games/generate", wh.GenerateGames)
+	router.POST("/admin/tournaments/:tid/divisions/:did/games/generate", wh.ManageGenerateGames)
 	router.GET("/admin/tournaments/:tid/games/:gid/score", wh.ScoreGame)
 	router.POST("/admin/tournaments/:tid/games/:gid/score", wh.RecordScore)
 	router.POST("/admin/tournaments/:tid/games/:gid/delete", wh.DelGame)

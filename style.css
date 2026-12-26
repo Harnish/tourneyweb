@@ -287,7 +287,7 @@ input[type=submit]:hover, button[type=submit]:hover { background: var(--tw-gold-
 .form-control::placeholder { color: var(--tw-muted) !important; }
 
 input[type=text], input[type=email], input[type=password],
-input[type=number], input[type=date], input[type=datetime-local],
+input[type=number], input[type=date], input[type=time], input[type=datetime-local],
 input[type=url], input[type=search], select, textarea {
   color-scheme: dark;
   background: var(--tw-bg);
@@ -424,6 +424,8 @@ div[style*="background:#fff3cd"] {
   min-width: 40px;
   min-height: 40px;
 }
+
+.tw-check { display: flex; align-items: center; gap: 0.5rem; min-height: 32px; margin: 0; color: var(--tw-text); }
 
 /* === Phones === */
 @media (max-width: 640px) {

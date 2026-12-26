@@ -69,7 +69,7 @@ func (me *MyDB) AddGame(tournamentID, divisionID, homeTeamID, awayTeamID int, lo
 }
 
 func (me *MyDB) AllGamesByDivision(divisionID int) []Game {
-	rows, err := me.DB.Query(gameSelect+` WHERE division_id=$1`, divisionID)
+	rows, err := me.DB.Query(gameSelect+` WHERE division_id=$1 ORDER BY start_time, id`, divisionID)
 	if err != nil {
 		slog.Error("AllGamesByDivision", "err", err)
 		return nil

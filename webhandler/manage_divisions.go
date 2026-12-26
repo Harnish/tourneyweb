@@ -100,6 +100,9 @@ func (me *Env) ManageDivisionEdit(w http.ResponseWriter, r *http.Request, ps htt
 		if n, err := strconv.Atoi(r.FormValue("umpires_needed")); err == nil {
 			me.DB.SetDivisionUmpiresNeeded(did, n)
 		}
+		if n, err := strconv.Atoi(r.FormValue("game_minutes")); err == nil {
+			me.DB.SetDivisionGameMinutes(did, n)
+		}
 		me.applyRoleNeeds(r, t, did)
 		if payPresent {
 			me.DB.SetDivisionPayPerGameCents(did, payCents)

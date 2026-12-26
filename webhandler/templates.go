@@ -248,6 +248,7 @@ type adminTeamsData struct {
 type createGameData struct {
 	baseData
 	DivisionID    int
+	Division      mydb.Division
 	Teams         []mydb.Team
 	Games         []mydb.Game
 	Locations     []mydb.Location
@@ -453,6 +454,7 @@ type manageLocationEditData struct {
 type manageCreateGameData struct {
 	baseData
 	DivisionID    int
+	Division      mydb.Division
 	Teams         []mydb.Team
 	Games         []mydb.Game
 	Locations     []mydb.Location

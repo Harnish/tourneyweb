@@ -17,6 +17,20 @@ type Division struct {
 	RulesHTML       string
 	RankingCriteria []string
 	Phase           string
+	GameMinutes     int // field time per game, including changeover
+}
+
+const (
+	MinGameMinutes = 10
+	MaxGameMinutes = 600
+)
+
+// ClampGameMinutes keeps a game length usable; 0 (unset) means the 2-hour default.
+func ClampGameMinutes(n int) int {
+	if n == 0 {
+		return 120
+	}
+	return min(max(n, MinGameMinutes), MaxGameMinutes)
 }
 
 func parseCriteria(s sql.NullString) []string {
@@ -75,7 +89,7 @@ func criteriaEqualDefault(c []string) bool {
 
 func (me *MyDB) ReturnDivisions(tournamentID int) []Division {
 	rows, err := me.DB.Query(
-		`SELECT id, tournament_id, name, rules_html, ranking_criteria, COALESCE(phase,'pool') FROM divisions WHERE tournament_id=$1 ORDER BY name`,
+		`SELECT id, tournament_id, name, rules_html, ranking_criteria, COALESCE(phase,'pool'), game_minutes FROM divisions WHERE tournament_id=$1 ORDER BY name`,
 		tournamentID,
 	)
 	if err != nil {
@@ -86,7 +100,7 @@ func (me *MyDB) ReturnDivisions(tournamentID int) []Division {
 	for rows.Next() {
 		var d Division
 		var crit sql.NullString
-		if err := rows.Scan(&d.ID, &d.TournamentID, &d.Name, &d.RulesHTML, &crit, &d.Phase); err != nil {
+		if err := rows.Scan(&d.ID, &d.TournamentID, &d.Name, &d.RulesHTML, &crit, &d.Phase, &d.GameMinutes); err != nil {
 			slog.Error("ReturnDivisions scan", "err", err)
 			continue
 		}
@@ -101,8 +115,8 @@ func (me *MyDB) ReturnDivisionByID(id int) Division {
 	var d Division
 	var crit sql.NullString
 	err := me.DB.QueryRow(
-		`SELECT id, tournament_id, name, rules_html, ranking_criteria, COALESCE(phase,'pool') FROM divisions WHERE id=$1`, id,
-	).Scan(&d.ID, &d.TournamentID, &d.Name, &d.RulesHTML, &crit, &d.Phase)
+		`SELECT id, tournament_id, name, rules_html, ranking_criteria, COALESCE(phase,'pool'), game_minutes FROM divisions WHERE id=$1`, id,
+	).Scan(&d.ID, &d.TournamentID, &d.Name, &d.RulesHTML, &crit, &d.Phase, &d.GameMinutes)
 	if err != nil && err != sql.ErrNoRows {
 		slog.Error("ReturnDivisionByID", "err", err)
 	}
@@ -121,5 +135,12 @@ func (me *MyDB) SetDivisionPhase(id int, phase string) {
 	_, err := me.DB.Exec(`UPDATE divisions SET phase=$1 WHERE id=$2`, phase, id)
 	if err != nil {
 		slog.Error("SetDivisionPhase", "err", err)
+	}
+}
+
+func (me *MyDB) SetDivisionGameMinutes(id, minutes int) {
+	_, err := me.DB.Exec(`UPDATE divisions SET game_minutes=$1 WHERE id=$2`, ClampGameMinutes(minutes), id)
+	if err != nil {
+		slog.Error("SetDivisionGameMinutes", "err", err)
 	}
 }
