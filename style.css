@@ -443,12 +443,22 @@ div[style*="background:#fff3cd"] {
 .tw-pick small { display: block; color: var(--tw-muted); }
 .tw-actions { border: 1px solid var(--tw-border); border-radius: 6px; padding: 0.75rem 1rem 1rem; margin-bottom: 1rem; }
 .tw-actions legend { width: auto; padding: 0 0.4rem; margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--tw-white); }
-.tw-actions label { display: block; }
+.tw-actions label:not(.tw-check) { display: block; }
 .tw-actions button, .tw-filter button { min-height: 40px; margin: 0.5rem 0.4rem 0 0; }
 button[type=submit].tw-btn-plain { background: transparent; border: 1px solid var(--tw-border-strong); color: var(--tw-text); }
 button[type=submit].tw-btn-plain:hover { background: var(--tw-bg-card); }
 button[type=submit].tw-btn-danger { background: #c0392b; color: #fff; }
 button[type=submit].tw-btn-danger:hover { background: #a93226; }
+
+/* === Registration === */
+.tw-card { margin-bottom: 0.5rem; padding: 0.7rem 0.9rem; background: var(--tw-bg-card); border: 1px solid var(--tw-border); border-radius: 6px; overflow-wrap: anywhere; }
+.tw-card button { min-height: 40px; margin: 0.5rem 0.4rem 0 0; }
+.tw-card summary { cursor: pointer; padding: 0.4rem 0; font-size: 0.9rem; }
+.tw-prewrap { white-space: pre-line; overflow-wrap: anywhere; }
+.tw-waiver { max-height: 220px; overflow-y: auto; padding: 0.75rem; margin-bottom: 0.75rem; border: 1px solid var(--tw-border); border-radius: 6px; font-size: 0.9rem; }
+.tw-form { max-width: 640px; }
+.tw-form p > input[type=text], .tw-form fieldset input[type=text], .tw-form .tw-filter input, .tw-form p > select { width: 100%; }
+.tw-sample { color: var(--tw-text); padding: 0.75rem; border: 1px solid var(--tw-border); border-radius: 6px; }
 
 /* === Phones === */
 @media (max-width: 640px) {

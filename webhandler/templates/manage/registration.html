@@ -1,0 +1,69 @@
+{{define "manageRegistration"}}
+{{template "header" .}}
+<h1>Team Registration</h1>
+{{if .Notice}}<div class="alert alert-info" role="status">{{.Notice}}</div>{{end}}
+<p>Share this page with coaches: <a href="/tournaments/{{.Tournament.ID}}/register">/tournaments/{{.Tournament.ID}}/register</a>{{if eq .Tournament.Status "draft"}} (works once the tournament is published){{end}}</p>
+<h2>Waiting for you</h2>
+{{if .Waiting}}<ul class="tw-pick">{{range .Waiting}}{{template "regCard" (dict "R" . "T" $.Tournament.ID "CSRF" $.CSRFField)}}{{end}}</ul>{{else}}<p>No registrations are waiting.</p>{{end}}
+{{if .Decided}}
+<h2>Decided</h2>
+<ul class="tw-pick">{{range .Decided}}{{template "regCard" (dict "R" . "T" $.Tournament.ID "CSRF" $.CSRFField)}}{{end}}</ul>
+{{end}}
+<h2>Settings</h2>
+{{if not .Divisions}}<p><a href="/tournaments/{{.Tournament.ID}}/manage/divisions">Add a division</a> before opening registration.</p>{{else}}
+<form method="post" class="tw-form">
+{{.CSRFField}}
+{{range .Divisions}}
+{{$id := .Division.ID}}
+<fieldset class="tw-actions">
+<legend>{{.Division.Name}}</legend>
+<label class="tw-check"><input type="checkbox" name="open_{{$id}}" value="1"{{if .Open}} checked{{end}}> Accept registrations</label>
+<div class="tw-filter">
+<div><label for="cap_{{$id}}">Team limit</label><input type="number" id="cap_{{$id}}" name="cap_{{$id}}" min="0" max="1000" placeholder="No limit" value="{{if .TeamCap}}{{.TeamCap}}{{end}}"></div>
+<div><label for="deadline_{{$id}}">Last day to register</label><input type="date" id="deadline_{{$id}}" name="deadline_{{$id}}" value="{{if not .Deadline.IsZero}}{{.Deadline.Format "2006-01-02"}}{{end}}"></div>
+<div><label for="fee_{{$id}}">Fee ($)</label><input type="text" id="fee_{{$id}}" name="fee_{{$id}}" inputmode="decimal" placeholder="None" value="{{.Fee}}"></div>
+</div>
+<small>{{.Teams}} team{{if ne .Teams 1}}s{{end}} now, {{.Pending}} pending, {{.Waitlisted}} on the waitlist{{if and .Open .Closed}} &middot; {{.Closed}}{{end}}</small>
+</fieldset>
+{{end}}
+<p><label for="info">Instructions for coaches (how to pay, refunds, what to bring)</label>
+<textarea id="info" name="info" rows="4" maxlength="4000">{{.Info}}</textarea></p>
+<p><label for="waiver">Waiver (optional; coaches must sign it to register)</label>
+<textarea id="waiver" name="waiver" rows="6" maxlength="20000">{{.Waiver}}</textarea></p>
+<p><input type="submit" value="Save settings"></p>
+</form>
+{{end}}
+<p><a href="/tournaments/{{.Tournament.ID}}/manage/import-teams">Import teams from a file</a> &middot; <a href="/tournaments/{{.Tournament.ID}}/manage">Back to manage</a></p>
+{{template "footer" .}}
+{{end}}
+
+{{define "regCard"}}{{with .R}}<li class="tw-card">
+<strong>{{.TeamName}}</strong> &middot; {{.Division}} &middot; {{template "regStatus" .Status}}{{if .Paid}} &middot; Paid{{end}}
+<small>{{.CoachName}} &middot; <a href="mailto:{{.UserEmail}}">{{.UserEmail}}</a>{{if .Phone}} &middot; {{.Phone}}{{end}} &middot; {{formatTime .CreatedAt}}</small>
+{{if .Notes}}<small class="tw-prewrap">{{.Notes}}</small>{{end}}
+{{if .WaiverText}}<details><summary>Waiver signed by {{.WaiverName}}</summary><div class="tw-waiver tw-prewrap">{{.WaiverText}}</div></details>{{end}}
+<form method="post" action="/tournaments/{{$.T}}/manage/registration/{{.ID}}">{{$.CSRF}}
+{{if .Active}}<button type="submit" name="action" value="approve">Approve</button>
+<button type="submit" name="action" value="decline" class="tw-btn-plain" onclick="return confirm('Decline this team? The person who registered will be notified.')">Decline</button>{{end}}
+{{if .Paid}}<button type="submit" name="action" value="unpaid" class="tw-btn-plain">Mark unpaid</button>{{else}}<button type="submit" name="action" value="paid" class="tw-btn-plain">Mark paid</button>{{end}}
+</form></li>{{end}}{{end}}
+
+{{define "importTeams"}}
+{{template "header" .}}
+<h1>Import Teams</h1>
+{{if .Notice}}<div class="alert alert-info" role="status">{{.Notice}}</div>{{end}}
+{{if .Problems}}<div class="alert alert-warning" role="alert"><p>Fix these and try again:</p><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+<p>Save your spreadsheet as a CSV file. The first row names the columns: <strong>division</strong>, <strong>team</strong> and, if you like, <strong>coach</strong>.</p>
+<pre class="tw-sample">division,team,coach
+10U,Dawg Pound,Sam Rivera
+12U,Red Hawks,</pre>
+<form method="post" enctype="multipart/form-data">
+{{.CSRFField}}
+<p><label for="file">CSV file</label><br><input type="file" id="file" name="file" accept=".csv,text/csv" required></p>
+<label class="tw-check"><input type="checkbox" name="create" value="1"{{if .Create}} checked{{end}}> Create divisions that don't exist yet</label>
+<p><small>Teams already in a division are skipped, so importing the same file twice is safe. Team limits don't apply here.</small></p>
+<p><input type="submit" value="Import teams"></p>
+</form>
+<p><a href="/tournaments/{{.Tournament.ID}}/manage/teams">Back to teams</a></p>
+{{template "footer" .}}
+{{end}}

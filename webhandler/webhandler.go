@@ -86,6 +86,7 @@ type Env struct {
 	// scoreMu serializes score writes (coach, umpire and staff paths) so status/standings can't interleave.
 	// ponytail: global lock; SELECT ... FOR UPDATE in a transaction if we ever run more than one replica
 	scoreMu                  sync.Mutex
+	regMu                    sync.Mutex // team counts are checked and changed one request at a time
 	scheduleMu               sync.Mutex // one generated schedule is checked and saved at a time
 	DB                       mydb.DB
 	Email                    *EmailService

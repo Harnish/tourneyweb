@@ -190,6 +190,31 @@ var pgtables = []string{
 		verified_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 		PRIMARY KEY (user_id, tournament_id)
 	)`,
+	`CREATE TABLE IF NOT EXISTS division_registration (
+		division_id INTEGER PRIMARY KEY REFERENCES divisions(id) ON DELETE CASCADE,
+		is_open     BOOLEAN NOT NULL DEFAULT false,
+		deadline    DATE,
+		team_cap    INTEGER NOT NULL DEFAULT 0,
+		fee_cents   INTEGER NOT NULL DEFAULT 0
+	)`,
+	// Registrations hold signed waivers and payment marks, so they block deleting their division or tournament.
+	`CREATE TABLE IF NOT EXISTS registrations (
+		id            SERIAL PRIMARY KEY,
+		tournament_id INTEGER NOT NULL REFERENCES tournaments(id),
+		division_id   INTEGER NOT NULL REFERENCES divisions(id),
+		user_id       INTEGER NOT NULL REFERENCES users(id),
+		team_id       INTEGER REFERENCES teams(id) ON DELETE SET NULL,
+		team_name     TEXT NOT NULL,
+		coach_name    TEXT NOT NULL,
+		phone         TEXT NOT NULL DEFAULT '',
+		notes         TEXT NOT NULL DEFAULT '',
+		status        TEXT NOT NULL CHECK (status IN ('pending','waitlisted','approved','declined','withdrawn')),
+		paid          BOOLEAN NOT NULL DEFAULT false,
+		waiver_name   TEXT NOT NULL DEFAULT '',
+		waiver_text   TEXT NOT NULL DEFAULT '',
+		created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+	)`,
+	`CREATE INDEX IF NOT EXISTS registrations_tournament ON registrations (tournament_id)`,
 }
 
 type MyDB struct {
@@ -311,6 +336,8 @@ var pgmigrations = []string{
 	`ALTER TABLE users ADD COLUMN IF NOT EXISTS cert_linked_at TIMESTAMPTZ`,
 	`ALTER TABLE users ADD COLUMN IF NOT EXISTS cert_expires_on DATE`,
 	`ALTER TABLE divisions ADD COLUMN IF NOT EXISTS umpires_needed INTEGER NOT NULL DEFAULT 1`,
+	`ALTER TABLE tournaments ADD COLUMN IF NOT EXISTS reg_info TEXT NOT NULL DEFAULT ''`,
+	`ALTER TABLE tournaments ADD COLUMN IF NOT EXISTS reg_waiver TEXT NOT NULL DEFAULT ''`,
 	`ALTER TABLE games ADD COLUMN IF NOT EXISTS play_status TEXT NOT NULL DEFAULT '' CHECK (play_status IN ('','postponed','cancelled'))`,
 	`ALTER TABLE divisions ADD COLUMN IF NOT EXISTS game_minutes INTEGER NOT NULL DEFAULT 120`,
 	`INSERT INTO game_umpires (game_id, slot, free_name, status)

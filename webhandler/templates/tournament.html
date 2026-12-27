@@ -7,6 +7,7 @@
 {{if .LeagueOf.ID}}<p>Playoffs of <a href="/tournaments/{{.LeagueOf.ID}}">{{.LeagueOf.Name}}</a></p>{{end}}
 {{if .Playoffs}}<p>Playoffs: {{range $i, $p := .Playoffs}}{{if $i}}, {{end}}<a href="/tournaments/{{$p.ID}}">{{$p.Name}}</a>{{end}}</p>{{end}}
 {{if .Tournament.Notes}}<p>{{.Tournament.Notes}}</p>{{end}}
+{{if .RegOpen}}<p><a href="/tournaments/{{.Tournament.ID}}/register" class="btn btn-primary">Register a team</a></p>{{end}}
 {{if .Tournament.ExtrasHTML}}<p><a href="/tournaments/{{.Tournament.ID}}/extras">Event Extras</a></p>{{end}}
 <p><a href="/tournaments/{{.Tournament.ID}}/calendar">&#128197; Calendar</a></p>
 {{if .Fields}}

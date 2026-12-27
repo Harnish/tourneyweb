@@ -123,7 +123,7 @@ func (me *Env) ResendVerification(w http.ResponseWriter, r *http.Request, ps htt
 }
 
 func (me *Env) LoginForm(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
-	me.render(w, "login", loginData{baseData: newBase(r)})
+	me.render(w, "login", loginData{Next: r.FormValue("next"), baseData: newBase(r)})
 }
 
 func (me *Env) Login(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
@@ -142,19 +142,20 @@ func (me *Env) Login(w http.ResponseWriter, r *http.Request, ps httprouter.Param
 	user, err := me.DB.GetUserByEmail(email)
 	if err != nil || user.ID == 0 {
 		me.loginFailed(ip)
-		me.render(w, "login", loginData{baseData: newBase(r), Error: "Invalid email or password."})
+		me.render(w, "login", loginData{Next: r.FormValue("next"), baseData: newBase(r), Error: "Invalid email or password."})
 		return
 	}
 
 	if bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)) != nil {
 		me.loginFailed(ip)
 		slog.Warn("login failed", "ip", ip, "email", email)
-		me.render(w, "login", loginData{baseData: newBase(r), Error: "Invalid email or password."})
+		me.render(w, "login", loginData{Next: r.FormValue("next"), baseData: newBase(r), Error: "Invalid email or password."})
 		return
 	}
 
 	if !user.EmailVerified {
 		me.render(w, "login", loginData{
+			Next:     r.FormValue("next"),
 			baseData: newBase(r),
 			Error:    "Please verify your email before logging in.",
 		})
@@ -163,7 +164,11 @@ func (me *Env) Login(w http.ResponseWriter, r *http.Request, ps httprouter.Param
 
 	me.loginSucceeded(ip)
 	me.startSession(w, r, user.ID)
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	next := "/"
+	if n := r.FormValue("next"); n != "" {
+		next = safeNext(n)
+	}
+	http.Redirect(w, r, next, http.StatusSeeOther)
 }
 
 func (me *Env) Logout(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
