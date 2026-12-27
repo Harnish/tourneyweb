@@ -32,6 +32,8 @@ Check out [TODO.md](TODO.md) if you want to help out.
 - **Division standings** — automatic win/loss/runs standings with two configurable tiebreaker algorithms
 - **Game scheduling** — create and edit games with location, date/time, and umpire fields
 - **Conflict-aware scheduling** — build a round-robin across several fields with daily hours, game length and minimum rest; preview it (including games that do not fit) before saving. Adding or moving a game warns when its field or a team is already booked
+- **Team registration** — open registration per division with a deadline, team limit and fee; coaches register from the tournament page, sign the waiver, and join a waitlist when a division is full. Approving a request creates the team and makes the registrant its coach. Fees are collected outside the app and marked paid by hand
+- **CSV team import** — add many teams at once from a spreadsheet with division, team and coach columns
 - **Game day** — postpone, cancel or shift one game, a field or a whole day at once; each coach, follower and assigned umpire gets a single notice listing their games. Postponed and cancelled games are marked on every schedule and free their field
 - **Team messages** — send a message to every coach or one division, optionally including followers and assigned crew, and post it as news
 - **Score entry** — score games with 0–40 per-team run counts; standings update immediately
@@ -246,6 +248,8 @@ docker pull ghcr.io/harnish/tourneyweb:latest
 | Path | Description |
 |---|---|
 | `/tournaments/:tid/manage/roles` | View/assign/remove roles, invite users |
+| `/tournaments/:tid/manage/registration` | Registration settings, approvals, waitlist and payment marks |
+| `/tournaments/:tid/manage/import-teams` | Import teams from a CSV file |
 | `/tournaments/:tid/manage/umpire-pay` | Umpire pay report (games by division, amounts, mark absent); `.csv` suffix downloads it |
 | `/tournaments/:tid/manage/umpires` | List registered umpires, verify/unverify for this tournament (published tournaments only) |
 

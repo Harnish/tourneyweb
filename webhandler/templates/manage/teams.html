@@ -37,6 +37,7 @@
 </table>
 </form>
 {{end}}
+<p><a href="/tournaments/{{.Tournament.ID}}/manage/import-teams">Import teams from a file</a> &middot; <a href="/tournaments/{{.Tournament.ID}}/manage/registration">Team registration</a></p>
 <h2>Existing Teams</h2>
 {{range .Divisions}}
   <h3>{{.Name}}</h3>

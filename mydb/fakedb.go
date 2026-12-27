@@ -1,6 +1,7 @@
 package mydb
 
 import (
+	"slices"
 	"database/sql"
 	"errors"
 	"sort"
@@ -43,6 +44,9 @@ type FakeDB struct {
 	payRate       map[int]int
 	scoreReports  []ScoreReport
 	availability  map[[2]int]Availability // {userID, tournamentID}
+	regSettings   map[int]RegSettings
+	regText       map[int][2]string // tournamentID -> instructions, waiver
+	registrations []Registration
 }
 
 type gameByTeamRow struct {
@@ -357,6 +361,17 @@ func (f *FakeDB) DelTeam(id int) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	delete(f.teams, id)
+	f.roles = slices.DeleteFunc(f.roles, func(r TournamentRole) bool { return r.TeamID == id })
+	for k, inv := range f.invitations {
+		if inv.TeamID == id {
+			delete(f.invitations, k)
+		}
+	}
+	for i := range f.registrations {
+		if f.registrations[i].TeamID == id {
+			f.registrations[i].TeamID = 0
+		}
+	}
 	f.delFollowsLocked(func(x Follow) bool { return x.Kind == "team" && x.TargetID == id })
 }
 

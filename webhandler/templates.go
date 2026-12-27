@@ -34,6 +34,14 @@ func cleanHTML(s string) string { return richText.Sanitize(s) }
 
 func init() {
 	tmpl = template.Must(template.New("").Funcs(template.FuncMap{
+		// dict builds the argument for a template that needs more than one value.
+		"dict": func(kv ...any) map[string]any {
+			m := map[string]any{}
+			for i := 0; i+1 < len(kv); i += 2 {
+				m[kv[i].(string)] = kv[i+1]
+			}
+			return m
+		},
 		"inc": func(i int) int { return i + 1 },
 		"dec": func(i int) int { return i - 1 },
 		"htmlSafe":  func(s string) template.HTML { return template.HTML(cleanHTML(s)) },
@@ -135,6 +143,7 @@ type tournamentData struct {
 	Teams     map[int][]mydb.Team
 	News      []mydb.NewsItem
 	Fields    []mydb.Location
+	RegOpen   bool
 }
 
 type tournamentFieldsData struct {
@@ -212,6 +221,7 @@ type calendarData struct {
 type loginData struct {
 	baseData
 	Error string
+	Next  string
 }
 
 type helpData struct {

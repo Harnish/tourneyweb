@@ -1,0 +1,56 @@
+{{define "registerTeam"}}
+{{template "header" .}}
+<h1>Register a Team</h1>
+{{if .Notice}}<div class="alert alert-info" role="status">{{.Notice}}</div>{{end}}
+{{if .Error}}<div class="alert alert-warning" role="alert">{{.Error}}</div>{{end}}
+{{if .Mine}}
+<h2>Your registrations</h2>
+<ul class="tw-pick">
+{{range .Mine}}
+<li class="tw-card"><strong>{{.TeamName}}</strong> &middot; {{.Division}} &middot; {{template "regStatus" .Status}}{{if .Paid}} &middot; Paid{{end}}
+{{if .Active}}<form method="post" action="/tournaments/{{$.Tournament.ID}}/register/{{.ID}}/withdraw" onsubmit="return confirm('Withdraw this registration?')">{{$.CSRFField}}<button type="submit" class="tw-btn-plain">Withdraw</button></form>
+{{else if .TeamID}}<a href="/tournaments/{{$.Tournament.ID}}/teams/{{.TeamID}}">Team page</a>{{end}}</li>
+{{end}}
+</ul>
+{{end}}
+<h2>Divisions</h2>
+<ul class="tw-pick">
+{{range .Divisions}}
+<li class="tw-card"><strong>{{.Division.Name}}</strong>
+<small>{{if .Closed}}{{.Closed}}{{else}}{{if .Full}}Full &ndash; join the waitlist{{else if .TeamCap}}{{.SpotsLeft}} of {{.TeamCap}} spots left{{else}}Open{{end}}{{if .Fee}} &middot; Fee ${{.Fee}}{{end}}{{if not .Deadline.IsZero}} &middot; Register by {{.Deadline.Format "Jan 2, 2006"}}{{end}}{{end}}</small></li>
+{{else}}
+<li>No divisions yet.</li>
+{{end}}
+</ul>
+{{if .Info}}<p class="tw-prewrap">{{.Info}}</p>{{end}}
+{{if not .AnyOpen}}
+<p>Registration is closed right now.</p>
+{{else if not .User.LoggedIn}}
+<p><a href="/login?next=/tournaments/{{.Tournament.ID}}/register">Log in</a> or <a href="/register">create an account</a> to register your team.</p>
+{{else}}
+<h2>Team details</h2>
+<form method="post" class="tw-form">
+{{.CSRFField}}
+<p><label for="division">Division</label>
+<select id="division" name="division" required>{{range .Divisions}}{{if not .Closed}}<option value="{{.Division.ID}}"{{if eq .Division.ID $.Form.DivisionID}} selected{{end}}>{{.Division.Name}}{{if .Full}} (waitlist){{end}}</option>{{end}}{{end}}</select></p>
+<p><label for="team">Team name</label><input type="text" id="team" name="team" maxlength="80" value="{{.Form.TeamName}}" required></p>
+<p><label for="coach">Coach's name (shown publicly)</label><input type="text" id="coach" name="coach" maxlength="80" value="{{.Form.CoachName}}" autocomplete="name" required></p>
+<p><label for="phone">Phone (optional, only the director sees it)</label><input type="text" id="phone" name="phone" maxlength="40" inputmode="tel" autocomplete="tel" value="{{.Form.Phone}}"></p>
+<p><label for="notes">Notes for the director (optional)</label><textarea id="notes" name="notes" rows="3" maxlength="500">{{.Form.Notes}}</textarea></p>
+{{if .Waiver}}
+<fieldset class="tw-actions">
+<legend>Waiver</legend>
+<div class="tw-waiver tw-prewrap" tabindex="0" role="region" aria-label="Waiver text">{{.Waiver}}</div>
+<input type="hidden" name="waiver_version" value="{{.WaiverVersion}}">
+<label class="tw-check"><input type="checkbox" name="waiver_accept" value="1" required> I have read and accept this waiver</label>
+<label for="waiver_name">Type your full name to sign</label><input type="text" id="waiver_name" name="waiver_name" maxlength="80" autocomplete="name" required>
+</fieldset>
+{{end}}
+<p><input type="submit" value="Send registration"></p>
+</form>
+{{end}}
+<p><a href="/tournaments/{{.Tournament.ID}}">Back to tournament</a></p>
+{{template "footer" .}}
+{{end}}
+
+{{define "regStatus"}}{{if eq . "pending"}}Waiting for approval{{else if eq . "waitlisted"}}On the waitlist{{else if eq . "approved"}}Approved{{else if eq . "declined"}}Declined{{else}}Withdrawn{{end}}{{end}}

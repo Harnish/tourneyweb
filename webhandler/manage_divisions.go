@@ -135,6 +135,10 @@ func (me *Env) ManageDivisionDelete(w http.ResponseWriter, r *http.Request, ps h
 		http.Error(w, "Division not found", http.StatusNotFound)
 		return
 	}
+	if me.hasRegistrations(t.ID, did) {
+		me.renderError(w, r, http.StatusConflict, "Division not deleted", "Teams have registered for this division, so its records are kept. Close its registration instead.")
+		return
+	}
 	if !me.DisableDelete {
 		me.DB.DelDivision(did)
 	}

@@ -29,8 +29,10 @@ func (me *MyDB) AddTeam(tournamentID, divisionID int, name, coach string) {
 	}
 }
 
+// DelTeam also drops the team's coach roles and invitations, whose foreign keys would block the delete.
 func (me *MyDB) DelTeam(id int) {
-	me.deleteWithFollows("DelTeam", `DELETE FROM follows WHERE kind='team' AND target_id=$1`, `DELETE FROM teams WHERE id=$1`, id)
+	me.deleteWithFollows("DelTeam", `WITH r AS (DELETE FROM tournament_roles WHERE team_id=$1), i AS (DELETE FROM invitations WHERE team_id=$1)
+		DELETE FROM follows WHERE kind='team' AND target_id=$1`, `DELETE FROM teams WHERE id=$1`, id)
 }
 
 func (me *MyDB) ReturnTeamsByTournamentID(tournamentID int) []Team {

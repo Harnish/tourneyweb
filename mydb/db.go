@@ -195,6 +195,17 @@ type DB interface {
 	ReturnLeagues(today time.Time) []Tournament
 	LeaguePlayoffs(leagueID int) []Tournament
 
+	// Team registration
+	DivisionRegistration(divisionID int) RegSettings
+	SetDivisionRegistration(s RegSettings)
+	RegistrationText(tournamentID int) (info, waiver string)
+	SetRegistrationText(tournamentID int, info, waiver string)
+	AddRegistration(r Registration) (int, error)
+	Registrations(tournamentID int) []Registration
+	ApproveRegistration(id int) (teamID int, err error)
+	CloseRegistration(id int, status string) bool
+	SetRegistrationPaid(id int, paid bool)
+
 	// Follows
 	AddFollow(userID int, kind string, targetID int) error
 	DelFollow(userID int, kind string, targetID int)

@@ -101,6 +101,7 @@ func (me *Env) TournamentHome(w http.ResponseWriter, r *http.Request, ps httprou
 		Teams:     teams,
 		News:      me.DB.GetTournamentNews(t.ID),
 		Fields:    me.DB.GetLocationsByTournamentID(t.ID),
+		RegOpen:   me.registrationOpen(t),
 	})
 }
 

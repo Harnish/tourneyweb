@@ -9,6 +9,7 @@
 <tr><td></td><td><input type="submit" value="Log In"></td></tr>
 </table>
 {{.CSRFField}}
+{{if .Next}}<input type="hidden" name="next" value="{{.Next}}">{{end}}
 </form>
 <p>
   <a href="/password-reset">Forgot password?</a> |
