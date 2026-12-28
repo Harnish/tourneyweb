@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+	_ "time/tzdata" // the container image has no zone files
 
 	"github.com/gorilla/csrf"
 	"github.com/julienschmidt/httprouter"
@@ -43,6 +44,14 @@ func main() {
 		cfg.FromEmail, cfg.BaseURL,
 	)
 	wh := webhandler.New(db, email, cfg.DisableDelete, cfg.DisableEmailVerification, cfg.BaseURL)
+	if cfg.Timezone != "" {
+		zone, err := time.LoadLocation(cfg.Timezone)
+		if err != nil {
+			slog.Error("timezone config: use a name like America/New_York", "err", err)
+			os.Exit(1)
+		}
+		wh.Zone = zone
+	}
 	slog.Info("listening", "port", cfg.Port)
 	LoadBanner(cfg.BannerImagePath)
 
@@ -100,6 +109,11 @@ func main() {
 	router.GET("/tournaments/:tid/teams/:teamid/gc-qr.png", wh.TeamGameChangerQR)
 	router.GET("/tournaments/:tid/games", wh.Games)
 	router.GET("/tournaments/:tid/calendar", wh.Calendar)
+	router.GET("/tournaments/:tid/calendar.ics", wh.TournamentCalendar)
+	router.GET("/tournaments/:tid/teams/:teamid/calendar.ics", wh.TeamCalendar)
+	router.GET("/tournaments/:tid/print", wh.PrintSchedule)
+	router.GET("/tournaments/:tid/live", wh.Live)
+	router.GET("/my-teams", wh.MyTeams)
 	router.GET("/tournaments/:tid/extras", wh.TournamentExtras)
 	router.GET("/tournaments/:tid/fields", wh.TournamentFields)
 	router.GET("/map", wh.MapView)

@@ -1,6 +1,7 @@
 package webhandler
 
 import (
+	"fmt"
 	"net/http"
 	"time"
 
@@ -59,12 +60,15 @@ func (me *Env) Calendar(w http.ResponseWriter, r *http.Request, ps httprouter.Pa
 	prev := current.AddDate(0, -1, 0)
 	next := current.AddDate(0, 1, 0)
 
+	webcal, google := me.feedLinks(r, fmt.Sprintf("/tournaments/%d/calendar.ics", t.ID))
 	me.render(w, "calendar", calendarData{
+		WebcalURL:  webcal,
+		GoogleURL:  google,
 		baseData:   newBaseWithTournament(r, t),
 		MonthLabel: current.Format("January 2006"),
 		Weeks:      monthGrid(year, month, gamesByDay),
 		PrevMonth:  prev.Format("2006-01"),
 		NextMonth:  next.Format("2006-01"),
-		Today:      time.Now().Format("2006-01-02"),
+		Today:      me.now().Format("2006-01-02"),
 	})
 }

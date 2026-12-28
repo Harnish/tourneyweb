@@ -1,6 +1,8 @@
 {{define "games"}}
 {{template "header" .}}
-<p><a href="/tournaments/{{.Tournament.ID}}/calendar">&#128197; Calendar view</a></p>
+<p><a href="/tournaments/{{.Tournament.ID}}/calendar">&#128197; Calendar view</a> &middot; <a href="/tournaments/{{.Tournament.ID}}/print">Printable schedule</a></p>
+<p data-live-note class="tw-note"></p>
+<div id="live" data-live="/tournaments/{{.Tournament.ID}}/live" data-version="{{.LiveVersion}}">
 <table border="1" cellpadding="1" cellspacing="0" class="tw-sortable tw-stack">
 <tr><th>Division</th><th>Home Team</th><th data-sort="number">Home Team Score</th><th>Away Team</th><th data-sort="number">Away Team Score</th><th>Location</th><th>Start Time</th><th>Umpire</th>{{if $.User.LoggedIn}}<th></th>{{end}}</tr>
 {{range .Games}}
@@ -21,5 +23,6 @@
 </tr>
 {{end}}
 </table>
+</div>
 {{template "footer" .}}
 {{end}}

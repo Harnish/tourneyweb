@@ -9,7 +9,7 @@
 {{if .Tournament.Notes}}<p>{{.Tournament.Notes}}</p>{{end}}
 {{if .RegOpen}}<p><a href="/tournaments/{{.Tournament.ID}}/register" class="btn btn-primary">Register a team</a></p>{{end}}
 {{if .Tournament.ExtrasHTML}}<p><a href="/tournaments/{{.Tournament.ID}}/extras">Event Extras</a></p>{{end}}
-<p><a href="/tournaments/{{.Tournament.ID}}/calendar">&#128197; Calendar</a></p>
+<p><a href="/tournaments/{{.Tournament.ID}}/calendar">&#128197; Calendar</a> &middot; <a href="/tournaments/{{.Tournament.ID}}/games">All games and scores</a> &middot; <a href="/tournaments/{{.Tournament.ID}}/print">Printable schedule</a></p>
 {{if .Fields}}
 <p><a href="/tournaments/{{.Tournament.ID}}/fields">&#127979; Fields ({{len .Fields}})</a></p>
 {{else if or .IsAdmin (.User.IsDirectorFor .Tournament.ID)}}

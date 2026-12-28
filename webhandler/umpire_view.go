@@ -8,7 +8,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/Harnish/tourneyweb/mydb"
 	"github.com/julienschmidt/httprouter"
@@ -72,7 +71,7 @@ func (me *Env) UmpireGames(w http.ResponseWriter, r *http.Request, ps httprouter
 		return
 	}
 	var upcoming, past []umpireRow
-	now := time.Now()
+	now := me.now()
 	for _, s := range me.DB.UmpireSlotsForUser(user.ID) {
 		if s.Status == "declined" {
 			continue

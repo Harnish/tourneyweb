@@ -51,7 +51,7 @@ func (me *Env) ManageGameDay(w http.ResponseWriter, r *http.Request, ps httprout
 	games := me.DB.AllGames(t.ID)
 	sort.SliceStable(games, func(i, j int) bool { return games[i].Start.Before(games[j].Start) })
 	seenDay, seenField := map[string]bool{}, map[string]bool{}
-	today := time.Now().Format(dayFormat)
+	today := me.now().Format(dayFormat)
 	next := ""
 	for _, g := range games {
 		if g.Start.IsZero() {

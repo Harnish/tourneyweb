@@ -29,6 +29,8 @@
 .b-section-label { font-size:0.95em; color:var(--tw-white); font-weight:600; margin:1.5em 0 0.25em; }
 </style>
 
+<p data-live-note class="tw-note"></p>
+<div id="live" data-live="/tournaments/{{.Tournament.ID}}/live" data-version="{{.LiveVersion}}">
 {{if eq .Bracket.Format "double_elimination"}}
 <div class="b-section-label">Winners Bracket</div>
 {{template "bracketTree" .Rounds}}
@@ -49,7 +51,7 @@
 <div class="champion-box">&#127942;<br>Champion</div>
 {{end}}
 {{end}}
-
+</div>
 <p style="color:var(--tw-muted);font-size:0.85em;">Seeded by: {{.SeedLabel}}</p>
 
 <p><a href="/tournaments/{{.Tournament.ID}}/divisions/{{.Division.ID}}">← Back to Division</a></p>

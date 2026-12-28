@@ -5,6 +5,8 @@
 {{if eq .Division.Phase "bracket"}}
 <p><a href="/tournaments/{{.Tournament.ID}}/divisions/{{.Division.ID}}/bracket">View Bracket →</a></p>
 {{end}}
+<p data-live-note class="tw-note"></p>
+<div id="live" data-live="/tournaments/{{.Tournament.ID}}/live" data-version="{{.LiveVersion}}">
 <h2>Teams</h2>
 <table class="tw-sortable">
 <tr><th data-sort="number">Rank</th><th>Team Name</th><th>Coach</th><th data-sort="number">Wins</th><th data-sort="number">Losses</th><th data-sort="number">Runs Against</th><th data-sort="number">Runs For</th><th data-sort="number">Games Played</th></tr>
@@ -39,6 +41,7 @@
 </tr>
 {{end}}
 </table>
+</div>
 {{if .Division.RulesHTML}}
 <hr>
 <h2>Rules</h2>

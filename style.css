@@ -460,6 +460,19 @@ button[type=submit].tw-btn-danger:hover { background: #a93226; }
 .tw-form p > input[type=text], .tw-form fieldset input[type=text], .tw-form .tw-filter input, .tw-form p > select { width: 100%; }
 .tw-sample { color: var(--tw-text); padding: 0.75rem; border: 1px solid var(--tw-border); border-radius: 6px; }
 
+/* === Fan view === */
+.tw-note { font-size: 0.8rem; color: var(--tw-muted); min-height: 1.3rem; margin-bottom: 0.5rem; }
+.tw-team { padding: 1rem 1.1rem; margin-bottom: 1rem; }
+.tw-team h2 { margin-bottom: 0.1rem; }
+.tw-team p { margin-bottom: 0.4rem; }
+.tw-next { margin: 0.75rem 0; padding: 0.75rem 0; border: solid var(--tw-border); border-width: 1px 0; }
+.tw-next-label { color: var(--tw-gold); font-size: 0.85rem; font-weight: 600; }
+.tw-next-when { font-size: 1.15rem; font-weight: 700; color: var(--tw-white); }
+.tw-printed { display: none; }
+.tw-schedule { margin-bottom: 1.25rem; }
+.tw-sortable:not([border]) { margin-bottom: 1rem; }
+.tw-sortable:not([border]) th, .tw-sortable:not([border]) td { padding: 0.35rem 1rem 0.35rem 0; }
+
 /* === Phones === */
 @media (max-width: 640px) {
   .tw-nav, .tw-breadcrumb { padding-left: 1rem; padding-right: 1rem; }
@@ -500,4 +513,18 @@ button[type=submit].tw-btn-danger:hover { background: #a93226; }
     color: var(--tw-muted);
   }
   table.tw-stack > tbody > tr > td > a { display: inline-block; padding: 0.4rem 0; }
+}
+
+/* === Paper === */
+@page { size: auto; margin: 12mm; } /* Bootstrap asks for A3 */
+@media print {
+  body { min-width: 0 !important; font-size: 11pt; }
+  *, *::before, *::after { color: #000 !important; background: transparent !important; border-color: #888 !important; box-shadow: none !important; }
+  .tw-nav, .tw-breadcrumb, .tw-footer, .tw-note, .no-print { display: none !important; }
+  .tw-content { max-width: none; margin: 0; padding: 0; }
+  .tw-content table { display: table; }
+  table[border] th, table[border] td { padding: 0.3rem 0.5rem; }
+  h1, h2, h3 { break-after: avoid; }
+  tr, img { break-inside: avoid; }
+  .tw-printed { display: block; font-size: 9pt; }
 }

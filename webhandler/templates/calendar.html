@@ -52,6 +52,9 @@
     {{end}}
   {{end}}
 </div>
+<br>
+{{template "calendarLinks" (dict "Webcal" .WebcalURL "Google" .GoogleURL "File" (printf "/tournaments/%d/calendar.ics" .Tournament.ID))}}
+<p><a href="/tournaments/{{.Tournament.ID}}/print">Printable schedule</a></p>
 
 {{template "footer" .}}
 {{end}}

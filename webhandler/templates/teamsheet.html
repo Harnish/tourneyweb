@@ -1,10 +1,5 @@
 {{define "teamSheet"}}
 {{template "header" .}}
-<style>
-@media print {
-  .tw-nav, .tw-footer, .no-print { display: none !important; }
-}
-</style>
 <button class="no-print" onclick="window.print()">Print</button>
 <h1>{{.Team.Name}}</h1>
 <p>{{if .Team.Coach}}{{.Team.Coach}} &middot; {{end}}{{.Team.Division.Name}}</p>

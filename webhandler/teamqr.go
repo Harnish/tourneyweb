@@ -3,7 +3,6 @@ package webhandler
 import (
 	"fmt"
 	"net/http"
-	"strconv"
 
 	"github.com/julienschmidt/httprouter"
 	qrcode "github.com/skip2/go-qrcode"
@@ -11,18 +10,8 @@ import (
 
 // TeamQRCode serves a PNG QR code encoding the team's public page URL.
 func (me *Env) TeamQRCode(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
-	t, ok := me.tournamentFromRoute(w, r, ps)
+	t, team, ok := me.teamFromRoute(w, r, ps)
 	if !ok {
-		return
-	}
-	teamID, err := strconv.Atoi(ps.ByName("teamid"))
-	if err != nil {
-		http.Error(w, "Bad Team ID", http.StatusBadRequest)
-		return
-	}
-	team := me.DB.ReturnTeamByID(teamID)
-	if team.ID == 0 || team.TournamentID != t.ID {
-		http.Error(w, "Team not found", http.StatusNotFound)
 		return
 	}
 
@@ -39,23 +28,13 @@ func (me *Env) TeamQRCode(w http.ResponseWriter, r *http.Request, ps httprouter.
 // TeamSheet renders a printable team sheet: roster plus a QR code linking to
 // the team's public page.
 func (me *Env) TeamSheet(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
-	t, ok := me.tournamentFromRoute(w, r, ps)
+	t, team, ok := me.teamFromRoute(w, r, ps)
 	if !ok {
-		return
-	}
-	teamID, err := strconv.Atoi(ps.ByName("teamid"))
-	if err != nil {
-		http.Error(w, "Bad Team ID", http.StatusBadRequest)
-		return
-	}
-	team := me.DB.ReturnTeamByID(teamID)
-	if team.ID == 0 || team.TournamentID != t.ID {
-		http.Error(w, "Team not found", http.StatusNotFound)
 		return
 	}
 	me.render(w, "teamSheet", teamSheetData{
 		baseData: newBaseWithTournament(r, t),
 		Team:     team,
-		Players:  me.DB.GetPlayersByTeamID(teamID),
+		Players:  me.DB.GetPlayersByTeamID(team.ID),
 	})
 }

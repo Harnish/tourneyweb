@@ -22,6 +22,7 @@ type Config struct {
 	FromEmail                string
 	BaseURL                  string
 	DisableEmailVerification bool
+	Timezone                 string // where the games are played, e.g. America/New_York
 }
 
 func LoadConfig(confpath string) (config Config) {
@@ -60,7 +61,7 @@ func ParseConfig(confpath string) (config Config) {
 //
 // Variables: PORT, DEBUG, DATABASE_URL, CSRF_KEY, DISABLE_DELETE, BANNER_IMAGE_PATH,
 // SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, FROM_EMAIL, BASE_URL,
-// DISABLE_EMAIL_VERIFICATION
+// DISABLE_EMAIL_VERIFICATION, TIMEZONE
 func applyEnvOverrides(c *Config) {
 	if v := os.Getenv("PORT"); v != "" {
 		c.Port = v
@@ -97,6 +98,9 @@ func applyEnvOverrides(c *Config) {
 	}
 	if v := os.Getenv("BASE_URL"); v != "" {
 		c.BaseURL = v
+	}
+	if v := os.Getenv("TIMEZONE"); v != "" {
+		c.Timezone = v
 	}
 	if v := os.Getenv("DISABLE_EMAIL_VERIFICATION"); v != "" {
 		c.DisableEmailVerification = strings.ToLower(v) == "true"
