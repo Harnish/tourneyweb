@@ -1,18 +1,30 @@
 {{define "team"}}
 {{template "header" .}}
-<br>{{.Team.Name}} {{.Team.Coach}} {{.Team.Division.Name}} {{template "followButton" ($.Follow "team" .Team.ID)}}<br>
+<h1>{{.Team.Name}}</h1>
+<p>{{if .Team.Coach}}{{.Team.Coach}} &middot; {{end}}<a href="/tournaments/{{.Tournament.ID}}/divisions/{{.Team.Division.ID}}">{{.Team.Division.Name}} standings</a></p>
+<p>{{template "followButton" ($.Follow "team" .Team.ID)}}</p>
+<div id="live" data-live="/tournaments/{{.Tournament.ID}}/live" data-version="{{.Card.LiveVersion}}">
+<section class="tw-card tw-team">{{template "teamCard" .Card}}</section>
+<h2>Schedule</h2>
+{{if .Card.Games}}
 <table class="tw-sortable tw-stack">
-<tr><th>Home</th><th>Away</th><th>Location</th><th>Start time</th><th>Umpire</th></tr>
-{{range .Games}}
+<tr><th>Start time</th><th>Home</th><th>Away</th><th>Score</th><th>Location</th><th>Umpire</th></tr>
+{{range .Card.Games}}
 <tr>
-  <td data-label="Home">{{.HomeTeam.Name}}{{if and .ScrimmageTeamID (eq .ScrimmageTeamID .HomeTeam.ID)}} <em style="color:#888;font-size:0.85em;">(non-counting)</em>{{end}}</td>
-  <td data-label="Away">{{.AwayTeam.Name}}{{if and .ScrimmageTeamID (eq .ScrimmageTeamID .AwayTeam.ID)}} <em style="color:#888;font-size:0.85em;">(non-counting)</em>{{end}}</td>
-  <td data-label="Location">{{.Location}}</td>
   <td data-label="Start">{{formatTime .Start}}{{template "playStatus" .}}</td>
+  <td data-label="Home">{{.HomeTeam.Name}}{{if and .ScrimmageTeamID (eq .ScrimmageTeamID .HomeTeam.ID)}} <em style="font-size:0.85em;">(non-counting)</em>{{end}}</td>
+  <td data-label="Away">{{.AwayTeam.Name}}{{if and .ScrimmageTeamID (eq .ScrimmageTeamID .AwayTeam.ID)}} <em style="font-size:0.85em;">(non-counting)</em>{{end}}</td>
+  <td data-label="Score">{{if .Scored}}{{.HomeScore}}&ndash;{{.AwayScore}}{{else}}&ndash;{{end}}{{if eq .ScoreStatus "disputed"}} <em>disputed</em>{{end}}</td>
+  <td data-label="Location">{{.Location}}{{if .Directions}} <a href="{{.Directions}}" target="_blank" rel="noopener">Directions</a>{{end}}</td>
   <td data-label="Umpire">{{.Umpire}}</td>
 </tr>
 {{end}}
 </table>
+{{else}}<p>No games scheduled yet.</p>{{end}}
+</div>
+<p data-live-note class="tw-note"></p>
+{{template "calendarLinks" (dict "Webcal" .Card.WebcalURL "Google" .Card.GoogleURL "File" (printf "/tournaments/%d/teams/%d/calendar.ics" .Tournament.ID .Team.ID))}}
+<p><a href="/tournaments/{{.Tournament.ID}}/print?team={{.Team.ID}}">Printable schedule</a></p>
 {{if .Players}}
 <h2>Roster</h2>
 <table class="tw-sortable">

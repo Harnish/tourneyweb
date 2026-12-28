@@ -11,3 +11,4 @@ smtppassword: CHANGE_ME
 fromemail: tourneyweb@yourdomain.com
 baseurl: https://tourneyweb.example.com
 disableemailverification: false
+timezone: America/New_York

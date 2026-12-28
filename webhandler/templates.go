@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"strconv"
 	"time"
 
 	"github.com/gorilla/csrf"
@@ -42,6 +43,20 @@ func init() {
 			}
 			return m
 		},
+		"ordinal": func(n int) string {
+			suffix := "th"
+			if n%100 < 11 || n%100 > 13 {
+				switch n % 10 {
+				case 1:
+					suffix = "st"
+				case 2:
+					suffix = "nd"
+				case 3:
+					suffix = "rd"
+				}
+			}
+			return strconv.Itoa(n) + suffix
+		},
 		"inc": func(i int) int { return i + 1 },
 		"dec": func(i int) int { return i - 1 },
 		"htmlSafe":  func(s string) template.HTML { return template.HTML(cleanHTML(s)) },
@@ -72,6 +87,7 @@ type baseData struct {
 	User       TWUser
 	FollowSet  map[string]bool // "kind:id" the logged-in user follows; set by followBase
 	Here       string          // current path and query, used as the follow buttons' next=
+	LiveVersion string         // see Env.liveVersion; set on pages that refresh their scores
 }
 
 // IsAdmin is callable from templates as {{if .IsAdmin}}.
@@ -173,8 +189,13 @@ type divisionData struct {
 type teamData struct {
 	baseData
 	Team    mydb.Team
-	Games   []mydb.Game
+	Card    teamCard
 	Players []mydb.Player
+}
+
+type myTeamsData struct {
+	baseData
+	Cards []teamCard
 }
 
 type teamSheetData struct {
@@ -215,6 +236,8 @@ type calendarData struct {
 	Weeks      [][]calendarDay
 	PrevMonth  string
 	NextMonth  string
+	WebcalURL  template.URL
+	GoogleURL  string
 	Today      string // "2006-01-02", for highlighting today's cell
 }
 

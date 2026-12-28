@@ -1,0 +1,63 @@
+{{define "teamCard"}}
+<p class="tw-standing">{{if .Rank}}<strong>{{ordinal .Rank}} of {{.Of}}</strong> in {{.Team.Division.Name}} &middot; {{.Team.Wins}}&ndash;{{.Team.Losses}}{{if .Ties}}&ndash;{{.Ties}}{{end}}{{else}}{{.Team.Division.Name}} &middot; no results yet{{end}}</p>
+{{with .Next}}
+<div class="tw-next">
+  <p class="tw-next-label">{{if $.Playing}}Playing now{{else}}Next game{{end}}</p>
+  <p class="tw-next-when">{{.Start.Format "Mon, Jan 2"}} at {{.Start.Format "3:04 PM"}}</p>
+  <p>{{if eq .HomeTeam.ID $.Team.ID}}vs {{.AwayTeam.Name}} (home){{else}}at {{.HomeTeam.Name}} (away){{end}}</p>
+  {{if .Location}}<p>{{.Location}}{{if .Address}}<br><small>{{.Address}}</small>{{end}}</p>{{end}}
+  {{if .Directions}}<p><a class="btn btn-primary" href="{{.Directions}}" target="_blank" rel="noopener">Directions<span class="sr-only"> to {{.Location}} (opens Google Maps)</span></a></p>{{end}}
+</div>
+{{else}}<p>No upcoming games on the schedule.</p>{{end}}
+{{with .Last}}<p>Latest result: {{.HomeTeam.Name}} {{.HomeScore}}, {{.AwayTeam.Name}} {{.AwayScore}}</p>{{end}}
+{{end}}
+
+{{define "myTeams"}}
+{{template "header" .}}
+<h1>My Teams</h1>
+{{if .Cards}}
+<p data-live-note class="tw-note"></p>
+{{range .Cards}}
+<section class="tw-card tw-team">
+  <h2><a href="/tournaments/{{.Tournament.ID}}/teams/{{.Team.ID}}">{{.Team.Name}}</a></h2>
+  <p><small><a href="/tournaments/{{.Tournament.ID}}">{{.Tournament.Name}}</a></small></p>
+  <div id="team-{{.Team.ID}}" data-live="/tournaments/{{.Tournament.ID}}/live" data-version="{{.LiveVersion}}">{{template "teamCard" .}}</div>
+</section>
+{{end}}
+<p><a href="/following">Manage what you follow</a></p>
+{{else}}
+<p>Teams you coach or follow show up here with their next game, directions and standing.</p>
+<p><a href="/">Find a tournament</a>, open your team, and choose Follow.</p>
+{{end}}
+{{template "footer" .}}
+{{end}}
+
+{{define "calendarLinks"}}
+<p>Add to your calendar: <a href="{{.Webcal}}">Apple or Outlook</a> &middot; <a href="{{.Google}}" target="_blank" rel="noopener">Google Calendar</a> &middot; <a href="{{.File}}" download>Download file</a><br>
+<small>A subscribed calendar picks up schedule changes by itself, though it can take a few hours. A downloaded file does not update.</small></p>
+{{end}}
+
+{{define "printSchedule"}}
+{{template "header" .}}
+<h1>{{.Tournament.Name}} schedule</h1>
+{{if .Title}}<h2>{{.Title}}</h2>{{end}}
+<form method="get" class="tw-filter no-print">
+  <div><label for="division">Division</label><select id="division" name="division"><option value="">All divisions</option>{{range .Divisions}}<option value="{{.ID}}"{{if eq .ID $.DivisionID}} selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+  <div><label for="team">Team</label><select id="team" name="team"><option value="">All teams</option>{{range .Teams}}<option value="{{.ID}}"{{if eq .ID $.TeamID}} selected{{end}}>{{.Name}} ({{.Division.Name}})</option>{{end}}</select></div>
+  <div><label for="field">Field</label><select id="field" name="field"><option value="">All fields</option>{{range .Fields}}<option{{if eq . $.Field}} selected{{end}}>{{.}}</option>{{end}}</select></div>
+  <button type="submit" class="tw-btn-plain">Show</button>
+  <button type="submit" onclick="window.print();return false">Print</button>
+</form>
+{{range .Days}}
+<h3>{{.Label}}</h3>
+<table border="1" class="tw-schedule">
+<thead><tr><th scope="col">Time</th><th scope="col">Field</th><th scope="col">Home</th><th scope="col">Away</th><th scope="col">Score</th><th scope="col">Division</th></tr></thead>
+<tbody>
+{{range .Games}}<tr><td>{{if not .Start.IsZero}}{{.Start.Format "3:04 PM"}}{{end}}{{template "playStatus" .}}</td><td>{{.Location}}</td><td>{{.HomeTeam.Name}}</td><td>{{.AwayTeam.Name}}</td><td>{{if .Scored}}{{.HomeScore}}&ndash;{{.AwayScore}}{{end}}</td><td>{{.Division.Name}}</td></tr>
+{{end}}</tbody>
+</table>
+{{else}}<p>No games match.</p>{{end}}
+<p class="tw-printed">Printed {{.Printed}}. Check {{.Site}} for changes.</p>
+<p class="no-print"><a href="/tournaments/{{.Tournament.ID}}" class="tw-back">&larr; Back to tournament</a></p>
+{{template "footer" .}}
+{{end}}

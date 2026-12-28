@@ -520,6 +520,8 @@ func (me *Env) PrintBracket(w http.ResponseWriter, r *http.Request, ps httproute
 		return
 	}
 
+	base := newBaseWithTournament(r, t)
+	base.LiveVersion = me.liveVersion(t.ID)
 	size := bracket.Size
 	winnersRounds := int(math.Log2(float64(size)))
 	if winnersRounds == 0 {
@@ -564,7 +566,7 @@ func (me *Env) PrintBracket(w http.ResponseWriter, r *http.Request, ps httproute
 	}
 
 	me.render(w, "bracket", bracketData{
-		baseData:     newBaseWithTournament(r, t),
+		baseData:     base,
 		Division:     div,
 		Bracket:      bracket,
 		Rounds:       rounds,

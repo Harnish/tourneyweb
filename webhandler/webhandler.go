@@ -88,6 +88,9 @@ type Env struct {
 	scoreMu                  sync.Mutex
 	regMu                    sync.Mutex // team counts are checked and changed one request at a time
 	scheduleMu               sync.Mutex // one generated schedule is checked and saved at a time
+	liveMu                   sync.Mutex // guards live
+	live                     map[int]liveEntry
+	Zone                     *time.Location // where the games are played; nil means the server's own zone
 	DB                       mydb.DB
 	Email                    *EmailService
 	DisableDelete            bool
@@ -253,15 +256,21 @@ func (me *Env) PrintDivision(w http.ResponseWriter, r *http.Request, ps httprout
 		http.Error(w, "Bad division ID", http.StatusBadRequest)
 		return
 	}
-	rawTeams := me.DB.ReturnTeamsByDivisionIDWithStats(did)
 	div := me.DB.ReturnDivisionByID(did)
+	if div.ID == 0 || div.TournamentID != t.ID {
+		http.Error(w, "Division not found", http.StatusNotFound)
+		return
+	}
+	base := me.followBase(newBaseWithTournament(r, t), r)
+	base.LiveVersion = me.liveVersion(t.ID)
+	rawTeams := me.DB.ReturnTeamsByDivisionIDWithStats(did)
 	rawTeams = me.SortTeams(rawTeams, div.RankingCriteria)
 	rows := make([]divisionTeamRow, len(rawTeams))
 	for i, team := range rawTeams {
 		rows[i] = divisionTeamRow{Team: team, GamesPlayed: me.DB.GamesPlayedByTeam(team.ID)}
 	}
 	me.render(w, "divisions", divisionData{
-		baseData:     me.followBase(newBaseWithTournament(r, t), r),
+		baseData:     base,
 		Division:     div,
 		Teams:        rows,
 		Games:        me.DB.AllGamesByDivision(did),
@@ -378,8 +387,10 @@ func (me *Env) Games(w http.ResponseWriter, r *http.Request, ps httprouter.Param
 	if !ok {
 		return
 	}
+	base := newBaseWithTournament(r, t)
+	base.LiveVersion = me.liveVersion(t.ID)
 	data := gamesData{
-		baseData:    newBaseWithTournament(r, t),
+		baseData:    base,
 		Games:       me.DB.AllGames(t.ID),
 		UmpireGames: map[int]bool{},
 	}

@@ -102,24 +102,14 @@ func (me *Env) EditTeam(w http.ResponseWriter, r *http.Request, ps httprouter.Pa
 }
 
 func (me *Env) ShowTeam(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
-	t, ok := me.tournamentFromRoute(w, r, ps)
+	t, team, ok := me.teamFromRoute(w, r, ps)
 	if !ok {
-		return
-	}
-	teamID, err := strconv.Atoi(ps.ByName("teamid"))
-	if err != nil {
-		http.Error(w, "Bad Team ID", http.StatusBadRequest)
-		return
-	}
-	team := me.DB.ReturnTeamByID(teamID)
-	if team.ID == 0 {
-		http.Error(w, "Team not found", http.StatusNotFound)
 		return
 	}
 	me.render(w, "team", teamData{
 		baseData: me.followBase(newBaseWithTournament(r, t), r),
 		Team:     team,
-		Games:    me.DB.AllGamesByTeam(teamID),
-		Players:  me.DB.GetPlayersByTeamID(teamID),
+		Card:     me.teamCard(r, t, team),
+		Players:  me.DB.GetPlayersByTeamID(team.ID),
 	})
 }

@@ -35,6 +35,10 @@ Check out [TODO.md](TODO.md) if you want to help out.
 - **Team registration** — open registration per division with a deadline, team limit and fee; coaches register from the tournament page, sign the waiver, and join a waitlist when a division is full. Approving a request creates the team and makes the registrant its coach. Fees are collected outside the app and marked paid by hand
 - **CSV team import** — add many teams at once from a spreadsheet with division, team and coach columns
 - **Game day** — postpone, cancel or shift one game, a field or a whole day at once; each coach, follower and assigned umpire gets a single notice listing their games. Postponed and cancelled games are marked on every schedule and free their field
+- **My Teams** — logged-in users see every team they coach or follow with its next game, directions to the field and standing; each public team page shows the same
+- **Calendar subscription** — `.ics` feeds per team and per tournament for Apple, Outlook and Google Calendar, including cancellations and final scores
+- **Live scores** — open schedule, standings, bracket and team pages pick up new scores about once a minute
+- **Printable schedule** — day by day, for everyone or one division, team or field
 - **Team messages** — send a message to every coach or one division, optionally including followers and assigned crew, and post it as news
 - **Score entry** — score games with 0–40 per-team run counts; standings update immediately
 - **Full edit support** — edit tournaments, divisions, teams, and games after creation
@@ -156,6 +160,9 @@ All config values can be overridden with environment variables (useful for conta
 | `FROM_EMAIL` | `fromemail` |
 | `BASE_URL` | `baseurl` |
 | `DISABLE_EMAIL_VERIFICATION` | `disableemailverification` |
+| `TIMEZONE` | `timezone` |
+
+Set `timezone` to where the games are played (for example `America/New_York`). Containers usually run in UTC, so without it "next game" can be hours off. It does not change stored or displayed game times.
 
 ---
 
@@ -208,6 +215,10 @@ docker pull ghcr.io/harnish/tourneyweb:latest
 | `/tournaments/:tid/divisions/:did` | Division standings detail |
 | `/tournaments/:tid/teams/:teamid` | Team schedule and results |
 | `/tournaments/:tid/games` | Full game schedule |
+| `/tournaments/:tid/print` | Printable schedule; optional `division`, `team` and `field` filters |
+| `/tournaments/:tid/calendar.ics` | Tournament calendar feed |
+| `/tournaments/:tid/teams/:teamid/calendar.ics` | Team calendar feed |
+| `/tournaments/:tid/live` | Short text that changes when games or scores do (polled by open pages) |
 
 ### Auth
 
@@ -226,6 +237,7 @@ docker pull ghcr.io/harnish/tourneyweb:latest
 |---|---|
 | `/profile` | Edit profile; mark yourself an umpire, add certification link/image |
 | `/umpire` | My assignments (umpire games and extra roles) with accept/decline; upcoming tournaments with Available / Withdraw |
+| `/my-teams` | Teams I coach or follow: next game, directions, standing |
 | `/following` | Tournaments, levels and teams I follow, with Unfollow |
 | `/notifications` | My notifications; opening one marks it read and follows its link |
 | `/umpires/:uid/certificate` | Certificate image (owner, admins, directors of published tournaments) |
